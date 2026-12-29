@@ -35,15 +35,6 @@ all('.film').forEach(btn=>btn.onclick=()=>{
 });
 player.onclose=()=>{video.pause();video.removeAttribute('src');video.load()};
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const bio=$('#bio'), persona=$('.persona');
-persona.onclick=()=>{
-  const r=persona.getBoundingClientRect();
-  bio.showModal();
-  const b=bio.getBoundingClientRect();
-  bio.style.transformOrigin=(r.x+r.width*.5-b.x)+'px '+(r.y+r.height*.5-b.y)+'px';
-};
-$('#bio a').onclick=()=>bio.close();
-
 // Orthographic sphere. Rotate the leather seams in object space and light in view space.
 const launch=$('.launch'), videos=$('#videos'), dock=$('.equation'), icon=$('.launch canvas');
 function basketball(canvas){
@@ -63,27 +54,31 @@ function basketball(canvas){
     const a=Math.cos(angle),b=Math.sin(angle);
     for(let i=0;i<mesh.length;i++){
       const m=mesh[i],j=m[0],x=m[1]*a+m[3]*b,y=m[2],z=m[3]*a-m[1]*b;
-      const u=x*.87-y*.493,v=y*.87+x*.493;
-      const dist=Math.min(Math.abs(u),Math.abs(v),Math.abs(Math.abs(z)-.77+.39*u*u));
-      const seam=Math.min(1,Math.max(0,(dist-.018)*90));
-      const L=m[4],h=m[5],r=m[6];
-      d[j]=(47+192*seam)*L+53*h+78*r;
-      d[j+1]=(28+92*seam)*L*L+66*h+69*r;
-      d[j+2]=(17+8*seam)*L+67*h+49*r;
+      // Eight panels. Two perpendicular great circles and two curved side channels.
+      const u=x,v=y*.98877+z*.14944,w=z*.98877-y*.14944;
+      const side=Math.abs(w*w-3*u*u+2.7*v*v)/Math.sqrt(4*w*w+36*u*u+29.16*v*v+.001);
+      const dist=Math.min(Math.abs(u),Math.abs(v),side);
+      const line=Math.max(0,Math.min(1,(.032-dist)*95));
+      const groove=Math.max(0,1-Math.abs(dist-.033)*75);
+      const L=m[4]*(1-.47*groove),h=m[5],r=m[6];
+      const k=(u>0)===(v>0)?1:.91;
+      d[j]=(3+186*line)*L+53*h+39*r;
+      d[j+1]=(132*k+102*line)*L*L+48*h+72*r;
+      d[j+2]=(96*k+119*line)*L*L+49*h+65*r;
       d[j+3]=255*m[7]
     }
     ctx.putImageData(img,0,0)
   }
 }
 const paint=basketball(icon);
-paint(.42);
+paint(.16);
 let hoverFrame;
 launch.onpointerenter=()=>{
   if(reduced.matches)return;
   const then=performance.now();
   function turn(now){
     const t=Math.min(1,(now-then)/760);
-    paint(.42+Math.PI*2*(1-(1-t)**3));
+    paint(.16+Math.PI*2*(1-(1-t)**3));
     if(t<1)hoverFrame=requestAnimationFrame(turn);
   }
   cancelAnimationFrame(hoverFrame);hoverFrame=requestAnimationFrame(turn)
@@ -174,7 +169,7 @@ function throwBall(fromHero){
     trail.push([x,y,now]);trail=trail.filter(v=>now-v[2]<135);
     ctx.lineCap='round';
     for(let i=1;i<trail.length;i++){
-      ctx.strokeStyle='rgba(228,136,35,'+(.35*i/trail.length)+')';ctx.lineWidth=(i/trail.length)*r*.77;
+      ctx.strokeStyle='rgba(0,128,95,'+(.35*i/trail.length)+')';ctx.lineWidth=(i/trail.length)*r*.77;
       ctx.beginPath();ctx.moveTo(...trail[i-1].slice(0,2));ctx.lineTo(...trail[i].slice(0,2));ctx.stroke()
     }
     for(let i=0;i<2;i++){
@@ -193,8 +188,8 @@ function throwBall(fromHero){
       }
     }
     if(t<last){
-      draw(.42+12*Math.PI*t/last);
-      ctx.save();ctx.translate(x,y);ctx.shadowColor='#43200d45';ctx.shadowBlur=14;ctx.shadowOffsetY=8;
+      draw(.16+12*Math.PI*t/last);
+      ctx.save();ctx.translate(x,y);ctx.shadowColor='#00362640';ctx.shadowBlur=14;ctx.shadowOffsetY=8;
       ctx.scale(1/scale,scale);ctx.drawImage(ball,-r,-r,r*2,r*2);ctx.restore()
     }
     if(t<last+160)frame=requestAnimationFrame(tick);
@@ -207,6 +202,81 @@ launch.onclick=e=>{
   e.preventDefault();throwBall(true)
 };
 $('.repeat').onclick=()=>throwBall(false);
+
+
+const persona=$('.persona'),meet=$('#meet'),welcome=$('.welcome'),hero=$('.hero'),hand=$('.held'),mascot=$('.mascot');
+const renderHand=basketball(hand);
+let catchFrame,showing=false;
+function goal(){
+  const photo=mascot.getBoundingClientRect(),box=persona.getBoundingClientRect();
+  const diameter=photo.width*.263;
+  const x=photo.left-box.left+photo.width*.688,y=photo.top-box.top+photo.height*.025;
+  return {x,y,diameter,box}
+}
+function pose(x,y,d){
+  hand.style.width=d+'px';
+  hand.style.height=d+'px';
+  hand.style.transform='translate3d('+(x-d/2)+'px,'+(y-d/2)+'px,0)'
+}
+function hold(){
+  const {x,y,diameter}=goal();pose(x,y,diameter);renderHand(.16)
+}
+function animateCatch(){
+  const {x,y,diameter:d,box}=goal(),origin=icon.getBoundingClientRect();
+  let sx=origin.left+origin.width/2-box.left,sy=origin.top+origin.height/2-box.top;
+  if(origin.top<0||origin.bottom>innerHeight){sx=-d;sy=box.height*.52}
+  const phone=innerWidth<=680, height=phone?d*.94:box.height*.39;
+  const start=performance.now();
+  function frame(now){
+    const t=Math.max(0,Math.min(1,(now-start)/990));
+    let px=sx+(x-sx)*t,py=sy+(y-sy)*t-4*t*(1-t)*height;
+    if(phone)px+=Math.sin(t*Math.PI)*box.width*.34;
+    pose(px,py,d*(.76+.24*t+.54*Math.sin(t*Math.PI)));
+    renderHand(.16+Math.PI*4*t);
+    if(t<1){catchFrame=requestAnimationFrame(frame);return}
+    hero.classList.add('caught');
+    const landed=performance.now();
+    function spin(time){
+      const seconds=(time-landed)/1000;
+      const rise=seconds<.58?Math.sin(seconds/.58*Math.PI)*d*.45:0;
+      pose(x,y-rise+Math.sin(seconds*2.7)*d*.032,d);
+      renderHand(.16+Math.PI*2*(1-Math.exp(-seconds*2.9)));
+      if(seconds<2.8)catchFrame=requestAnimationFrame(spin);
+      else hold()
+    }
+    catchFrame=requestAnimationFrame(spin)
+  }
+  catchFrame=requestAnimationFrame(frame)
+}
+function introduce(on){
+  cancelAnimationFrame(catchFrame);
+  showing=on;
+  hero.classList.remove('caught');
+  persona.setAttribute('aria-expanded',String(on));
+  persona.setAttribute('aria-label',on?'Вернуться к началу':'Обо мне, Илья Доренский');
+  $('.persona strong').textContent=on?'Назад':'Обо мне';
+  $('.persona b').textContent=on?'−':'+';
+  if(on){
+    pending?.abort();
+    if(reduced.matches)hold();else animateCatch();
+    meet.hidden=false;welcome.inert=true;welcome.setAttribute('aria-hidden','true');
+  }else{
+    welcome.inert=false;welcome.removeAttribute('aria-hidden');meet.hidden=true;
+  }
+  hero.classList.toggle('introducing',on);
+  if(!reduced.matches){
+    const items=on?meet.children:welcome.children;
+    [...items].forEach((el,i)=>el.animate([
+      {opacity:0,transform:'translateY(15px)',clipPath:'inset(0 0 90% 0)'},
+      {opacity:1,transform:'none',clipPath:'inset(0)'}],
+      {delay:(on?340:0)+70*i,duration:450,easing:'cubic-bezier(.15,.83,.3,1)',fill:'backwards'}))
+  }
+}
+persona.onclick=()=>introduce(!showing);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&showing&&!$('dialog[open]'))introduce(false)});
+window.addEventListener('resize',()=>{if(showing){cancelAnimationFrame(catchFrame);hold()}});
+mascot.addEventListener('load',()=>{if(showing)hold()});
+$('#meet a').onclick=()=>introduce(false);
 
 
 const stories=all('.stories button'),quotes=all('.response figure');
@@ -232,11 +302,15 @@ $('.response').ontouchend=e=>{
   finger=null
 };
 
-const chapters=[
-  [[790,'Теория'],[809,'Практика'],[839,'Разбор'],[840,'График'],[841,'Ответ'],[860,'Памятка']],
-  [[869,'Теория'],[886,'Практика'],[905,'Разбор'],[920,'Памятка']]
-];
-let pages=chapters[0];
+const pages=[[867,'Теория'],[891,'Практика'],[910,'Разбор'],['memo','Памятка']];
+const sheet=n=>n==='memo'?'assets/memo.svg':'assets/p'+n+'.webp';
+const answer=$('.answer');
+answer.onsubmit=e=>{
+  e.preventDefault();
+  const result=Number(answer.querySelector('input').value.trim().replace(',','.'));
+  answer.querySelector('output').textContent=result===39?'Верно! MC = 39.':result===13?'Это длина AM. Вычтите её из AC.':'Подсказка: AM ∶ MC = 1 ∶ 3.';
+};
+answer.querySelector('input').oninput=()=>answer.querySelector('output').textContent='';
 const leaf=$('.leaf'),prev=$('#prev'),next=$('#next');
 let current=0,touch,flip,serial=0;
 function enlarge(on){
@@ -249,14 +323,16 @@ function display(index,open=false){
   if(index<0||index>=pages.length)return;
   const backwards=index<current&&!open;
   const [num,title]=pages[index];
-  const src='assets/p'+num+'.webp',old=open?'assets/p1.webp':page.src;
+  const src=sheet(num),old=open?'assets/p1.webp':page.src;
   const token=++serial;
   flip?.cancel();
   current=index;
   enlarge(false);
   prev.disabled=index===0;next.disabled=index===pages.length-1;
-  $('.controls span').textContent=title+' · '+num;
-  page.alt=(pages===chapters[0]?'Графики. ':'Геометрия. ')+title+', страница '+num;
+  $('.controls span').textContent='№ 23 · Задача 11';
+  all('.chapters button').forEach((el,k)=>el.setAttribute('aria-pressed',String(k===index)));
+  answer.hidden=index!==1;
+  page.alt='Задача 11. '+title+(num==='memo'?' по подобию треугольников':', страница '+num);
   if(open){
     reader.showModal();
 
@@ -276,18 +352,14 @@ function display(index,open=false){
 }
 function settle(){
   serial++;flip?.cancel();flip=null;leaf.hidden=true;
-  page.src='assets/p'+pages[current][0]+'.webp';
+  page.src=sheet(pages[current][0]);
 }
 reader.onclose=()=>{settle();enlarge(false)};
-function chapter(i){
-  if(reader.open&&pages===chapters[i])return;
-  all('.chapters button').forEach((el,k)=>el.setAttribute('aria-pressed',String(i===k)));
-  pages=chapters[i];
-  display(0,!reader.open);
-  pages.slice(1).forEach(([n])=>{new Image().src='assets/p'+n+'.webp'});
-}
-$('.volume').onclick=$('.browse').onclick=()=>chapter(0);
-all('.chapters button').forEach((el,i)=>el.onclick=()=>chapter(i));
+$('.volume').onclick=$('.browse').onclick=()=>{
+  display(0,true);
+  pages.slice(1).forEach(([n])=>{new Image().src=sheet(n)});
+};
+all('.chapters button').forEach((el,i)=>el.onclick=()=>{if(current!==i)display(i)});
 prev.onclick=()=>display(current-1);
 next.onclick=()=>display(current+1);
 zoom.onclick=()=>{settle();enlarge(!paper.classList.contains('zoom'))};
@@ -298,7 +370,7 @@ page.onclick=e=>{
   if(paper.classList.contains('zoom'))paper.scrollTo(x*page.clientWidth-paper.clientWidth/2,y*page.clientHeight-paper.clientHeight/2);
 };
 document.addEventListener('keydown',e=>{
-  if(!reader.open||paper.classList.contains('zoom'))return;
+  if(!reader.open||e.target.tagName==='INPUT'||paper.classList.contains('zoom'))return;
   if(e.key==='ArrowRight')display(current+1);
   if(e.key==='ArrowLeft')display(current-1);
 });

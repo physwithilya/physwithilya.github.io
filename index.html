@@ -13,8 +13,8 @@
 <link rel="preload" href="assets/onest.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="assets/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/cg-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=throw2">
-<script src="site.js?v=throw2" defer></script>
+<link rel="stylesheet" href="style.css?v=jade11">
+<script src="site.js?v=jade11" defer></script>
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
@@ -31,22 +31,28 @@
 </div></header>
 <main>
 <section class="hero wrap">
-<div class="copy">
+<div class="copy"><div class="welcome">
 <p class="label"><i></i> Репетитор онлайн</p>
-<h1>Математика<br><em>и физика<svg viewBox="0 0 400 26" preserveAspectRatio="none" aria-hidden="true"><path d="M3 22Q146 -4 395 11Q265 7 133 20"/></svg></em></h1>
+<h1>Математика<br><em>и физика</em></h1>
 <p class="intro">Я Илья Доренский. Объясняю сложные темы на примерах из жизни и помогаю подготовиться к ОГЭ и ЕГЭ.</p>
 <div class="actions"><a href="#videos" class="launch">
 <span class="launcher"><canvas aria-hidden="true" width="160" height="160"></canvas><svg><use href="#play"/></svg></span>
 <span>Смотреть разборы</span>
-<svg class="arc" viewBox="0 0 64 42" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 32 Q27 -19 58 34m-12-3 13 5 2-14"/></svg></a></div>
-</div>
+<svg class="arc" viewBox="0 0 64 42" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 32 Q27 -19 58 34m-12-3 13 5 2-14"/></svg></a></div></div><div class="meet" id="meet" hidden>
+<p class="label">Давайте знакомиться</p>
+<h2>Илья<br><em>Доренский</em></h2>
+<p>Больше пяти лет я преподаю математику и физику. Люблю начинать с вопроса, на который хочется самому найти ответ.</p>
+<p>Подбросьте мяч вертикально вверх. В верхней точке его скорость на миг равна нулю. А что в этот момент с ускорением?</p>
+<a class="text" href="#manual">Заглянуть в моё пособие<svg><use href="#arr"/></svg></a>
+</div></div>
 <div class="scene">
 <div class="halo" aria-hidden="true"><svg viewBox="0 0 600 600" fill="none">
-<ellipse cx="300" cy="300" rx="283" ry="126" transform="rotate(-48 300 300)" /><ellipse cx="300" cy="300" rx="283" ry="139" transform="rotate(-42 300 300)" /><ellipse cx="300" cy="300" rx="283" ry="152" transform="rotate(-36 300 300)" /><ellipse cx="300" cy="300" rx="283" ry="165" transform="rotate(-30 300 300)" /><ellipse cx="300" cy="300" rx="283" ry="178" transform="rotate(-24 300 300)" /><ellipse cx="300" cy="300" rx="283" ry="191" transform="rotate(-18 300 300)" /><ellipse cx="300" cy="300" rx="283" ry="204" transform="rotate(-12 300 300)" />
+<g class="flows"><ellipse cx="300" cy="300" rx="264" ry="230" transform="rotate(-38 300 300)"/><ellipse cx="300" cy="300" rx="259" ry="215" transform="rotate(-29 300 300)"/><ellipse cx="300" cy="300" rx="254" ry="200" transform="rotate(-20 300 300)"/><ellipse cx="300" cy="300" rx="249" ry="185" transform="rotate(-11 300 300)"/><ellipse cx="300" cy="300" rx="244" ry="170" transform="rotate(-2 300 300)"/><ellipse cx="300" cy="300" rx="239" ry="155" transform="rotate(7 300 300)"/><ellipse cx="300" cy="300" rx="234" ry="140" transform="rotate(16 300 300)"/></g>
+<g class="satellite"><circle cx="300" cy="300" r="272" stroke-dasharray="2 12"/><circle class="bead" cx="28" cy="300" r="9"/><circle class="bead" cx="572" cy="300" r="5"/></g>
 </svg></div>
 <div class="shadow"></div>
-<button class="persona" aria-label="Обо мне, Илья Доренский" aria-haspopup="dialog">
-<img class="mascot" src="assets/ilya.webp" alt="" fetchpriority="high"><span>Обо мне <b>+</b></span>
+<button class="persona" aria-label="Обо мне, Илья Доренский" aria-expanded="false" aria-controls="meet">
+<img class="mascot" src="assets/ilya.webp" alt="" fetchpriority="high"><canvas class="held" width="168" height="168" aria-hidden="true"></canvas><span><strong>Обо мне</strong> <b>+</b></span>
 </button></div></section>
 <section class="videos" id="videos" tabindex="-1"><div class="field" aria-hidden="true"></div><div class="wrap reveal">
 <div class="secthead"><h2>Разберём<br><em>на примере</em></h2><p>Две пиццы или одна большая? Зачем смартфону чехол? <i>За минуту — от вопроса до формулы.</i></p></div>
@@ -67,14 +73,14 @@
 <span class="legend">Импульс мяча</span>
 <button class="repeat" aria-label="Повторить бросок">Повторить бросок<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg></button>
 </div></div></section>
-<section id="manual" class="manual wrap reveal"><div class="compass" aria-hidden="true"><i></i><i></i><i></i></div>
+<section id="manual" class="manual wrap reveal"><div class="compass" aria-hidden="true"><i></i><i></i><i></i><svg viewBox="0 0 500 500"><path d="M180 110H320L110 390H390Z"/><circle cx="250" cy="203.33" r="6"/></svg></div>
 <button class="volume" aria-label="Открыть пособие и полистать страницы"><img src="assets/p1.webp" alt="Математика на ОГЭ. Задания 1–25" loading="lazy"></button>
 <div><p class="label"><svg><use href="#book"/></svg>Авторское пособие</p>
 <h2>Математика<br><em>на ОГЭ</em></h2>
-<p class="body">В пособии я разобрал все 25 заданий ОГЭ. Здесь можно полистать две главы из второй части — про графики с модулем и геометрию. Сначала попробуйте решить задачу сами, потом сверьтесь с разбором.</p>
-<button class="text browse">Полистать вторую часть<svg><use href="#arr"/></svg></button>
+<p class="body">В пособии я разобрал все 25 типов заданий ОГЭ. Попробуйте задачу № 11 из раздела № 23. Как найти часть диагонали, если известны её длина и основания трапеции?</p>
+<button class="text browse">Открыть задачу № 11<svg><use href="#arr"/></svg></button>
 </div></section>
-<section class="lessons" id="lessons"><div class="wrap reveal">
+<section class="lessons" id="lessons"><div class="waveprint" aria-hidden="true"><svg viewBox="0 0 1300 400" preserveAspectRatio="none"><path d="M-50 135 Q300 390 650 200 T1400 400"/><path d="M-50 153 Q300 399 650 212 T1400 404"/><path d="M-50 171 Q300 408 650 224 T1400 408"/><path d="M-50 189 Q300 417 650 236 T1400 412"/><path d="M-50 207 Q300 426 650 248 T1400 416"/><path d="M-50 225 Q300 435 650 260 T1400 420"/><path d="M-50 243 Q300 444 650 272 T1400 424"/><path d="M-50 261 Q300 453 650 284 T1400 428"/></svg></div><div class="wrap reveal">
 <div><p class="label"><i></i>Индивидуально онлайн</p>
 <h2>Как проходят<br><em>занятия</em></h2>
 <p class="body">Больше пяти лет я преподаю математику и физику. Сначала прошу ученика рассказать, как он рассуждал. Так проще увидеть, на каком шаге возник вопрос.</p></div>
@@ -109,16 +115,8 @@
 <div class="end"><a href="#top" class="brand"><img src="assets/logo.svg" alt="" width="32" height="32">Илья Доренский</a><a class="text" href="#top">Наверх<svg><use href="#arr"/></svg></a></div>
 </div></footer>
 <dialog id="player" aria-label="Видеоразбор"><button class="close" aria-label="Закрыть видео">×</button><video playsinline controls preload="none"></video></dialog>
-<dialog id="bio" aria-labelledby="about-title">
-<button class="close" aria-label="Закрыть рассказ обо мне">×</button>
-<article><img src="assets/ilya.webp" alt=""><div>
-<p class="label">Обо мне</p>
-<h2 id="about-title">Илья<br><em>Доренский</em></h2>
-<p>Больше пяти лет я преподаю математику и физику. Люблю начинать занятие с вопроса, на который хочется ответить самому.</p>
-<p>Например, что выгоднее заказать за одни и те же деньги — одну большую пиццу или две маленькие? Вот тут и пригодится площадь круга.</p>
-<a class="text" href="#manual">Заглянуть в моё пособие<svg><use href="#arr"/></svg></a>
-</div></article></dialog>
-<dialog id="reader" aria-label="Фрагменты пособия"><button class="close" aria-label="Закрыть пособие">×</button><div class="chapters"><button aria-pressed="true">№ 22 · Графики</button><button aria-pressed="false">№ 23 · Геометрия</button></div><div class="binding"><div class="paper"><img id="page" alt=""></div>
+
+<dialog id="reader" aria-label="Задание 23. Задача 11. Подобие треугольников"><button class="close" aria-label="Закрыть пособие">×</button><div class="chapters"><button aria-pressed="true">Теория</button><button aria-pressed="false">Практика</button><button aria-pressed="false">Разбор</button><button aria-pressed="false">Памятка</button></div><div class="binding"><div class="paper"><img id="page" alt=""></div>
 <div class="leaf" hidden aria-hidden="true"><img alt=""><i></i></div></div>
-<div class="controls"><button id="prev" aria-label="Предыдущая страница"><svg><use href="#arr"/></svg></button><span aria-live="polite"></span><button id="next" aria-label="Следующая страница"><svg><use href="#arr"/></svg></button><button id="zoom" aria-label="Увеличить страницу" aria-pressed="false">+</button></div></dialog>
+<form class="answer" hidden><label>MC = <input inputmode="decimal" aria-label="Длина MC" autocomplete="off" maxlength="10" required></label><button>Проверить</button><output aria-live="polite"></output></form><div class="controls"><button id="prev" aria-label="Предыдущая страница"><svg><use href="#arr"/></svg></button><span aria-live="polite"></span><button id="next" aria-label="Следующая страница"><svg><use href="#arr"/></svg></button><button id="zoom" aria-label="Увеличить страницу" aria-pressed="false">+</button></div></dialog>
 </body></html>

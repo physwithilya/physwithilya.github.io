@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="1896" viewBox="0 0 670 948">
+<title>Памятка к задаче 11. Подобные треугольники</title>
+<rect width="670" height="948" fill="#f7f8f3"/>
+<g font-family="Arial,sans-serif" fill="#12241d">
+<g font-size="13" fill="#006947" font-weight="bold">
+<text x="42" y="52">МАТЕМАТИКА НА ОГЭ</text><text x="336" y="52">Задание 23</text><text x="444" y="52">Задача 11</text><text x="561" y="52">Памятка</text>
+</g>
+<path d="M42 67H628M42 885H628" stroke="#90bbaa"/>
+<text x="42" y="118" font-size="32" font-weight="bold">Две параллельные прямые</text>
+<text x="42" y="149" font-size="16">Как разделить диагональ на две части в нужном отношении</text>
+<rect x="42" y="177" width="586" height="326" rx="8" fill="#fffefa" stroke="#c6dacf"/>
+<g transform="translate(0 3)">
+<path d="M151 228H241L196 288Z" fill="#ace4ce"/><path d="M196 288L331 468H61Z" fill="#def2e9"/>
+<g stroke="#097354" stroke-width="2.4" fill="none">
+<path d="M151 228H241L61 468H331Z"/>
+<path d="M166 228A15 15 0 0 1 160 240 M322 456A15 15 0 0 0 316 468M226 228A15 15 0 0 0 232 240M217 228A24 24 0 0 0 226.6 247.2M70 456A15 15 0 0 0 76 468M75.4 448.8A24 24 0 0 1 85 468"/>
+</g>
+<circle cx="196" cy="288" r="3.5" fill="#074530"/>
+<g font-size="18" font-family="Georgia,serif" font-style="italic">
+<text x="133" y="225">A</text><text x="248" y="225">B</text><text x="336" y="474">C</text><text x="46" y="479">D</text><text x="206" y="292">M</text>
+<text x="186" y="217">14</text><text x="186" y="490">42</text>
+</g></g>
+<g font-size="17"><text x="373" y="239" font-weight="bold" fill="#007451">AB ∥ DC</text>
+<text x="373" y="275">Накрест лежащие</text><text x="373" y="299">углы равны, поэтому</text>
+<text x="373" y="337" font-size="20" font-family="Georgia,serif">△ABM ∼ △CDM</text>
+<text x="373" y="392">Малое основание</text><text x="373" y="416">втрое короче большого.</text>
+<text x="373" y="453" font-weight="bold" fill="#007451">AM ∶ MC = 1 ∶ 3</text></g>
+<rect x="42" y="532" width="586" height="191" rx="8" fill="#fffefa" stroke="#c6dacf"/>
+<path d="M42 540Q42 532 50 532H620Q628 532 628 540V575H42Z" fill="#d9f3e8"/>
+<text x="58" y="560" fill="#005e43" font-size="18" font-weight="bold">Вся диагональ AC — четыре равные части</text>
+<path d="M81 635H208" stroke="#84c7a9" stroke-width="14"/><path d="M208 635H589" stroke="#007451" stroke-width="14"/>
+<path d="M81 620V650M208 620V650M335 620V650M462 620V650M589 620V650" stroke="#0a3627" stroke-width="2"/>
+<g text-anchor="middle" font-size="17"><text x="145" y="610">AM = 13</text><text x="398" y="610">MC = 39</text>
+<text x="335" y="691" font-size="19">52 ÷ 4 = 13　　　　13 × 3 = 39</text></g>
+<text x="42" y="781" font-weight="bold" font-size="21">Как проверить ответ</text>
+<text x="42" y="818" font-size="17">Сумма отрезков равна длине диагонали. 13 + 39 = 52.</text>
+<text x="42" y="847" font-size="17">Отношение отрезков совпадает с отношением оснований.</text>
+<text x="42" y="914" font-size="13" fill="#006947">Геометрические вычисления</text>
+<text x="628" y="914" font-family="Georgia,serif" text-anchor="end" font-style="italic" font-size="16" fill="#006947">Илья Доренский</text>
+</g></svg>
