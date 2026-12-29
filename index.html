@@ -13,8 +13,10 @@
 <link rel="preload" href="assets/onest.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="assets/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/cg-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=jade11">
-<script src="site.js?v=jade11" defer></script>
+<link rel="stylesheet" href="style.css?v=screen23">
+<script src="site.js?v=screen23" defer></script>
+<link rel="preload" href="assets/walk.webp" as="image">
+<link rel="preload" href="assets/p1.webp" as="image">
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
@@ -36,24 +38,14 @@
 <h1>Математика<br><em>и физика</em></h1>
 <p class="intro">Я Илья Доренский. Объясняю сложные темы на примерах из жизни и помогаю подготовиться к ОГЭ и ЕГЭ.</p>
 <div class="actions"><a href="#videos" class="launch">
-<span class="launcher"><canvas aria-hidden="true" width="160" height="160"></canvas><svg><use href="#play"/></svg></span>
-<span>Смотреть разборы</span>
-<svg class="arc" viewBox="0 0 64 42" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 32 Q27 -19 58 34m-12-3 13 5 2-14"/></svg></a></div></div><div class="meet" id="meet" hidden>
-<p class="label">Давайте знакомиться</p>
-<h2>Илья<br><em>Доренский</em></h2>
-<p>Больше пяти лет я преподаю математику и физику. Люблю начинать с вопроса, на который хочется самому найти ответ.</p>
-<p>Подбросьте мяч вертикально вверх. В верхней точке его скорость на миг равна нулю. А что в этот момент с ускорением?</p>
-<a class="text" href="#manual">Заглянуть в моё пособие<svg><use href="#arr"/></svg></a>
-</div></div>
+<span class="launcher"><svg><use href="#play"/></svg></span><span>Смотреть разборы</span></a></div></div></div>
 <div class="scene">
 <div class="halo" aria-hidden="true"><svg viewBox="0 0 600 600" fill="none">
 <g class="flows"><ellipse cx="300" cy="300" rx="264" ry="230" transform="rotate(-38 300 300)"/><ellipse cx="300" cy="300" rx="259" ry="215" transform="rotate(-29 300 300)"/><ellipse cx="300" cy="300" rx="254" ry="200" transform="rotate(-20 300 300)"/><ellipse cx="300" cy="300" rx="249" ry="185" transform="rotate(-11 300 300)"/><ellipse cx="300" cy="300" rx="244" ry="170" transform="rotate(-2 300 300)"/><ellipse cx="300" cy="300" rx="239" ry="155" transform="rotate(7 300 300)"/><ellipse cx="300" cy="300" rx="234" ry="140" transform="rotate(16 300 300)"/></g>
 <g class="satellite"><circle cx="300" cy="300" r="272" stroke-dasharray="2 12"/><circle class="bead" cx="28" cy="300" r="9"/><circle class="bead" cx="572" cy="300" r="5"/></g>
 </svg></div>
 <div class="shadow"></div>
-<button class="persona" aria-label="Обо мне, Илья Доренский" aria-expanded="false" aria-controls="meet">
-<img class="mascot" src="assets/ilya.webp" alt="" fetchpriority="high"><canvas class="held" width="168" height="168" aria-hidden="true"></canvas><span><strong>Обо мне</strong> <b>+</b></span>
-</button></div></section>
+<button class="persona" aria-label="Обо мне, Илья Доренский" aria-haspopup="dialog" aria-controls="show"><span class="portrait"><img class="mascot" src="assets/hello.webp" alt="" fetchpriority="high"><i class="booklet"></i></span><span class="hint"><strong>Обо мне</strong> <b>+</b></span></button></div></section>
 <section class="videos" id="videos" tabindex="-1"><div class="field" aria-hidden="true"></div><div class="wrap reveal">
 <div class="secthead"><h2>Разберём<br><em>на примере</em></h2><p>Две пиццы или одна большая? Зачем смартфону чехол? <i>За минуту — от вопроса до формулы.</i></p></div>
 <div class="films">
@@ -65,14 +57,10 @@
 <button class="film phone" data-src="phone" aria-label="Смотреть видео о падении смартфона">
 <span class="subject">Физика</span>
 <strong>Как чехол<br>смягчает удар?</strong>
-<span class="film-art"><span class="device"><img src="assets/phone.webp" alt=""></span></span>
+<span class="film-art"><span class="device"><img src="assets/phone.webp" alt=""><i class="glass" aria-hidden="true"></i></span></span>
 <span class="watch"><i><svg><use href="#play"/></svg></i>0:44</span></button>
 </div>
-<div class="experiment">
-<div class="equation" aria-label="Импульс мяча равен произведению массы на скорость"><i>p</i><b>=</b><span>m</span><i>v</i></div>
-<span class="legend">Импульс мяча</span>
-<button class="repeat" aria-label="Повторить бросок">Повторить бросок<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg></button>
-</div></div></section>
+</div></section>
 <section id="manual" class="manual wrap reveal"><div class="compass" aria-hidden="true"><i></i><i></i><i></i><svg viewBox="0 0 500 500"><path d="M180 110H320L110 390H390Z"/><circle cx="250" cy="203.33" r="6"/></svg></div>
 <button class="volume" aria-label="Открыть пособие и полистать страницы"><img src="assets/p1.webp" alt="Математика на ОГЭ. Задания 1–25" loading="lazy"></button>
 <div><p class="label"><svg><use href="#book"/></svg>Авторское пособие</p>
@@ -92,24 +80,20 @@
 </div></section>
 </main>
 <section class="reviews" id="reviews">
-<div class="wrap reveal">
-<h2>Ученики <em>и родители</em></h2>
-<div class="stories" role="group" aria-label="Выберите отзыв">
-<button aria-pressed="true"><span>86</span>Математика</button>
-<button aria-pressed="false"><span>5</span>Физика</button>
-<button aria-pressed="false"><span>С</span>София</button>
-<button aria-pressed="false"><span>В</span>Вячеслав</button>
-<button aria-pressed="false"><span>А</span>Андрей</button>
+<div class="wrap reveal proof">
+<div class="proof-title">
+<h2>Ученики<br><em>и родители</em></h2>
+<div class="sources" role="group" aria-label="Источник отзывов">
+<button aria-pressed="true">Отзывы с Авито</button><button aria-pressed="false">Telegram</button>
 </div>
-<div class="response" aria-live="polite" aria-atomic="true">
-<figure><blockquote>«Результаты пришли, у меня 86 баллов по математике!!!»</blockquote><figcaption>Фрагмент сообщения ученика в Telegram</figcaption></figure>
-<figure hidden><blockquote>«Илья, здравствуйте! Мы получили результаты — ОГЭ по физике, 5! Очень благодарны вам за подготовку и поддержку.»</blockquote><figcaption>Сообщение родителей в Telegram</figcaption></figure>
-<figure hidden><blockquote>«Хороший репетитор. Дочь занималась математикой перед ОГЭ, пробелы закрыли, экзамен сдала. Всё понравилось.»</blockquote><figcaption>София · Отзыв на Авито</figcaption></figure>
-<figure hidden><blockquote>«Занимались физикой для подготовки к ЕГЭ. Хорошо объясняет теорию и задачи, разбирает ошибки. Результатом довольны, экзамен сдан.»</blockquote><figcaption>Вячеслав · Отзыв на Авито</figcaption></figure>
-<figure hidden><blockquote>«Илья быстро нашёл контакт с дочерью, хотя она сначала вообще не хотела заниматься…»</blockquote><figcaption>Андрей · Фрагмент отзыва на Авито</figcaption></figure>
+<div class="step"><button aria-label="Предыдущий отзыв"><svg><use href="#arr"/></svg></button>
+<output aria-live="polite"></output><button aria-label="Следующий отзыв"><svg><use href="#arr"/></svg></button></div>
 </div>
-<div class="step"><button aria-label="Предыдущий отзыв"><svg><use href="#arr"/></svg></button><button aria-label="Следующий отзыв"><svg><use href="#arr"/></svg></button></div>
+<div class="gallery">
+<button class="proof-img" aria-label="Увеличить скриншот"><img alt=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="7"/><path d="M7 10h6M10 7v6m2 2 7 7"/></svg></button>
+<p aria-live="polite"></p></div>
 </div></section>
+
 <footer id="contacts"><div class="wrap">
 <div class="contact"><h2>Будем <em>на связи</em></h2><div><a href="https://t.me/mathphys_with_ilya" target="_blank" rel="noopener"><svg><use href="#plane"/></svg>@mathphys_with_ilya</a><a href="tel:+79106056157">+7 910 605 61 57</a></div></div>
 <div class="end"><a href="#top" class="brand"><img src="assets/logo.svg" alt="" width="32" height="32">Илья Доренский</a><a class="text" href="#top">Наверх<svg><use href="#arr"/></svg></a></div>
@@ -119,4 +103,22 @@
 <dialog id="reader" aria-label="Задание 23. Задача 11. Подобие треугольников"><button class="close" aria-label="Закрыть пособие">×</button><div class="chapters"><button aria-pressed="true">Теория</button><button aria-pressed="false">Практика</button><button aria-pressed="false">Разбор</button><button aria-pressed="false">Памятка</button></div><div class="binding"><div class="paper"><img id="page" alt=""></div>
 <div class="leaf" hidden aria-hidden="true"><img alt=""><i></i></div></div>
 <form class="answer" hidden><label>MC = <input inputmode="decimal" aria-label="Длина MC" autocomplete="off" maxlength="10" required></label><button>Проверить</button><output aria-live="polite"></output></form><div class="controls"><button id="prev" aria-label="Предыдущая страница"><svg><use href="#arr"/></svg></button><span aria-live="polite"></span><button id="next" aria-label="Следующая страница"><svg><use href="#arr"/></svg></button><button id="zoom" aria-label="Увеличить страницу" aria-pressed="false">+</button></div></dialog>
+<dialog id="zoomReview" aria-label="Скриншот отзыва"><button class="close" aria-label="Закрыть отзыв">×</button><img alt=""></dialog>
+<dialog id="show" aria-label="Об Илье Доренском">
+<button class="close" aria-label="Закрыть знакомство">×</button>
+<div class="veil"></div>
+<div class="foot" aria-hidden="true"></div>
+<img class="stack" alt="" src="assets/stack.webp">
+<div class="actor" aria-hidden="true"><i></i></div>
+<button class="smart" aria-label="Перейти к разбору падения телефона">
+<span class="phone-cover"></span>
+<span class="profile">
+<span class="profile-head"><img src="assets/logo.svg" alt="">Репетитор онлайн</span>
+<strong>Илья<br><em>Доренский</em></strong>
+<span class="paragraph">Больше пяти лет я преподаю математику и физику. Готовлю к ОГЭ и ЕГЭ и помогаю разобраться в школьной программе.</span>
+<span class="shelf"><img src="assets/p1.webp" alt="Математика на ОГЭ"><span>Для своих учеников я собрал в одном пособии все 25 типов заданий ОГЭ по математике.</span></span>
+<span class="nextFilm">К видеоразборам <svg><use href="#arr"/></svg></span>
+</span></button>
+</dialog>
+
 </body></html>
