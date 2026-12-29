@@ -11,9 +11,10 @@
 <meta property="og:image" content="https://physwithilya.github.io/assets/preview.jpg">
 <link rel="icon" href="assets/logo.svg">
 <link rel="preload" href="assets/onest.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="assets/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/lora.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="style.css">
-<script src="site.js" defer></script>
+<link rel="stylesheet" href="style.css?v=orbit1">
+<script src="site.js?v=orbit1" defer></script>
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
@@ -33,28 +34,24 @@
 <div class="copy">
 <p class="label"><i></i> Репетитор онлайн</p>
 <h1>Математика<br><em>и физика<svg viewBox="0 0 400 26" preserveAspectRatio="none" aria-hidden="true"><path d="M3 22Q146 -4 395 11Q265 7 133 20"/></svg></em></h1>
-<p class="intro">Я Илья Доренский. Объясняю сложные темы на примерах из жизни и помогаю школьникам подготовиться к ОГЭ и ЕГЭ.</p>
-<div class="actions"><a href="#videos" class="button"><svg><use href="#play"/></svg>Смотреть разборы</a><a href="#lessons" class="text">Как проходят занятия<svg><use href="#arr"/></svg></a></div>
+<p class="intro">Я Илья Доренский. Объясняю сложные темы на примерах из жизни и помогаю подготовиться к ОГЭ и ЕГЭ.</p>
+<div class="actions"><a href="#videos" class="button"><span class="orb gold" aria-hidden="true"></span>Смотреть разборы<svg><use href="#arr"/></svg></a><a href="#lessons" class="text">Как проходят занятия<svg><use href="#arr"/></svg></a></div>
 </div>
-<div class="scene" aria-hidden="true">
-<div class="grid"></div>
-<svg class="orbit" viewBox="0 0 600 580">
-<g fill="none" stroke="#77a993" stroke-width="1.35"><ellipse cx="306" cy="301" rx="305" ry="118" transform="rotate(-24 306 301)" stroke-dasharray="6 8"/><path d="M120 328Q166 125 353 88" opacity=".45"/></g>
-<g fill="#008462"><circle cx="69" cy="315" r="5"/><circle cx="540" cy="286" r="6"/></g>
-<g fill="#e1a541"><path d="M145 175q1 17 15 18-14 3-15 19-2-16-16-19 14-1 16-18M513 387q2 13 13 15-12 2-13 15-2-13-13-15 11-2 13-15"/></g>
-</svg>
-<div class="shadow"></div>
-<img class="mascot" src="assets/ilya.webp" alt="" fetchpriority="high">
-<svg class="science" viewBox="0 0 600 580" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-<g transform="translate(54 73) rotate(-12)"><text x="0" y="46" stroke="none" fill="currentColor">F = ma</text><path d="M6 11h20l-5-5M91 18h16l-4-4"/></g>
-<g transform="translate(397 83) rotate(10)"><path d="M4 35q4-18 17-28M14 43q12-19 24-19M24 49l16-5" stroke-width="4" class="wave"/></g>
-<g transform="translate(498 188) rotate(13)"><path d="M-23 42Q3 36 83 42M22 66Q19 37 22-38M17-31l5-8 5 7m48 68 9 6-10 4" stroke-width="1.6"/><path d="M-16-22Q21 129 61-28" stroke-width="3"/><text x="85" y="59">x</text><text x="30" y="-29">y</text></g>
-<g transform="translate(17 360) rotate(-12) scale(.83)"><path d="M2 91L2 0 103 91Q45 89 2 91Z" stroke-width="2.5"/><path d="M2 77h14v14M78 90q0-8 7-15"/><text x="56" y="81">α</text></g>
-<text fill="currentColor" stroke="none" transform="translate(506 500) rotate(-10)">πr²</text>
+<div class="scene">
+<div class="halo" aria-hidden="true"><svg viewBox="0 0 600 600" fill="none">
+<ellipse cx="300" cy="300" rx="283" ry="126" transform="rotate(-48 300 300)" /><ellipse cx="300" cy="300" rx="283" ry="139" transform="rotate(-42 300 300)" /><ellipse cx="300" cy="300" rx="283" ry="152" transform="rotate(-36 300 300)" /><ellipse cx="300" cy="300" rx="283" ry="165" transform="rotate(-30 300 300)" /><ellipse cx="300" cy="300" rx="283" ry="178" transform="rotate(-24 300 300)" /><ellipse cx="300" cy="300" rx="283" ry="191" transform="rotate(-18 300 300)" /><ellipse cx="300" cy="300" rx="283" ry="204" transform="rotate(-12 300 300)" />
 </svg></div>
-</section>
-<section class="videos" id="videos"><div class="wrap reveal">
+<div class="shadow"></div>
+<button class="persona" aria-label="Обо мне, Илья Доренский" aria-haspopup="dialog">
+<img class="mascot" src="assets/ilya.webp" alt="" fetchpriority="high"><span>Обо мне <b>+</b></span>
+</button></div></section>
+<section class="videos" id="videos" tabindex="-1"><div class="wrap reveal">
 <div class="secthead"><h2>Разберём <em>на примере</em></h2><p>Два коротких видео о том, как работают формулы в обычной жизни.</p></div>
+<div class="experiment">
+<div class="track" aria-hidden="true"><i class="orb gold"></i><i class="orb jade"></i></div>
+<button class="repeat" aria-label="Повторить столкновение шаров"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg></button>
+</div>
+<p class="law" hidden><strong>Импульс сохраняется.</strong> У шаров одинаковая масса. При лобовом упругом ударе первый шар останавливается, а второй движется с его прежней скоростью.</p>
 <div class="films">
 <button class="film pizza" data-src="pizza" aria-label="Смотреть видео о площади пиццы">
 <span class="subject">Математика</span>
@@ -68,17 +65,11 @@
 <span class="watch"><i><svg><use href="#play"/></svg></i>0:44</span></button>
 </div></div></section>
 <section id="manual" class="manual wrap reveal">
-<button class="volume" aria-label="Открыть обложку пособия"><img src="assets/p1.webp" alt="Математика на ОГЭ. Задания 1–25" loading="lazy"></button>
+<button class="volume" aria-label="Открыть пособие и полистать страницы"><img src="assets/p1.webp" alt="Математика на ОГЭ. Задания 1–25" loading="lazy"></button>
 <div><p class="label"><svg><use href="#book"/></svg>Авторское пособие</p>
 <h2>Математика<br><em>на ОГЭ</em></h2>
-<p class="body">В этом пособии я собрал все 25 типов заданий. К каждой теме есть теория, задачи для тренировки, подробные решения и памятки для повторения.</p>
-<div class="samples">
-<button data-page="2"><img loading="lazy" src="assets/p399.webp" alt="">Теория</button>
-<button data-page="3"><img loading="lazy" src="assets/p420.webp" alt="">Практика</button>
-<button data-page="4"><img loading="lazy" src="assets/p452.webp" alt="">Разбор</button>
-<button data-page="5"><img loading="lazy" src="assets/p467.webp" alt="">Памятка</button>
-</div>
-<button class="text browse">Полистать пособие<svg><use href="#arr"/></svg></button>
+<p class="body">В книге собраны все 25 типов заданий. Откройте её на теме «Окружность» и пройдите путь от теории к практике. Дальше — разбор решения и памятка для повторения.</p>
+<button class="text browse">Открыть книгу<svg><use href="#arr"/></svg></button>
 </div></section>
 <section class="lessons" id="lessons"><div class="wrap reveal">
 <div><p class="label"><i></i>Индивидуально онлайн</p>
@@ -96,6 +87,16 @@
 <div class="end"><a href="#top" class="brand"><img src="assets/logo.svg" alt="" width="32" height="32">Илья Доренский</a><a class="text" href="#top">Наверх<svg><use href="#arr"/></svg></a></div>
 </div></footer>
 <dialog id="player" aria-label="Видеоразбор"><button class="close" aria-label="Закрыть видео">×</button><video playsinline controls preload="none"></video></dialog>
-<dialog id="reader" aria-label="Фрагменты пособия"><button class="close" aria-label="Закрыть пособие">×</button><div class="paper"><img id="page" alt=""></div>
+<dialog id="bio" aria-labelledby="about-title">
+<button class="close" aria-label="Закрыть рассказ обо мне">×</button>
+<article><img src="assets/ilya.webp" alt=""><div>
+<p class="label">Обо мне</p>
+<h2 id="about-title">Илья<br><em>Доренский</em></h2>
+<p>Больше пяти лет я преподаю математику и физику. Люблю начинать занятие с вопроса, на который хочется ответить самому.</p>
+<p>Например, что выгоднее заказать за одни и те же деньги — одну большую пиццу или две маленькие? Вот тут и пригодится площадь круга.</p>
+<a class="text" href="#manual">Заглянуть в моё пособие<svg><use href="#arr"/></svg></a>
+</div></article></dialog>
+<dialog id="reader" aria-label="Фрагменты пособия"><button class="close" aria-label="Закрыть пособие">×</button><div class="binding"><div class="paper"><img id="page" alt=""></div>
+<div class="leaf" hidden aria-hidden="true"><img alt=""><i></i></div></div>
 <div class="controls"><button id="prev" aria-label="Предыдущая страница"><svg><use href="#arr"/></svg></button><span aria-live="polite"></span><button id="next" aria-label="Следующая страница"><svg><use href="#arr"/></svg></button><button id="zoom" aria-label="Увеличить страницу" aria-pressed="false">+</button></div></dialog>
 </body></html>
