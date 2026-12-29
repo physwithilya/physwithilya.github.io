@@ -12,9 +12,9 @@
 <link rel="icon" href="assets/logo.svg">
 <link rel="preload" href="assets/onest.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="assets/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/lora.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="style.css?v=orbit1">
-<script src="site.js?v=orbit1" defer></script>
+<link rel="preload" href="assets/cg-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=throw2">
+<script src="site.js?v=throw2" defer></script>
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
@@ -25,7 +25,7 @@
 </defs></svg>
 <header id="top"><div class="wrap bar">
 <a class="brand" href="#top"><img src="assets/logo.svg" alt="" width="42" height="42">Илья Доренский</a>
-<nav id="links"><a href="#videos">Видеоразборы</a><a href="#manual">Пособие</a><a href="#lessons">Занятия</a><a href="#contacts">Контакты</a></nav>
+<nav id="links"><a href="#videos">Видеоразборы</a><a href="#manual">Пособие</a><a href="#lessons">Занятия</a><a href="#reviews">Отзывы</a><a href="#contacts">Контакты</a></nav>
 <a class="tg" href="https://t.me/mathphys_with_ilya" target="_blank" rel="noopener"><svg><use href="#plane"/></svg>Telegram</a>
 <button id="menu" aria-label="Меню" aria-controls="links" aria-expanded="false"><span></span><span></span></button>
 </div></header>
@@ -35,7 +35,10 @@
 <p class="label"><i></i> Репетитор онлайн</p>
 <h1>Математика<br><em>и физика<svg viewBox="0 0 400 26" preserveAspectRatio="none" aria-hidden="true"><path d="M3 22Q146 -4 395 11Q265 7 133 20"/></svg></em></h1>
 <p class="intro">Я Илья Доренский. Объясняю сложные темы на примерах из жизни и помогаю подготовиться к ОГЭ и ЕГЭ.</p>
-<div class="actions"><a href="#videos" class="button"><span class="orb gold" aria-hidden="true"></span>Смотреть разборы<svg><use href="#arr"/></svg></a><a href="#lessons" class="text">Как проходят занятия<svg><use href="#arr"/></svg></a></div>
+<div class="actions"><a href="#videos" class="launch">
+<span class="launcher"><canvas aria-hidden="true" width="160" height="160"></canvas><svg><use href="#play"/></svg></span>
+<span>Смотреть разборы</span>
+<svg class="arc" viewBox="0 0 64 42" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 32 Q27 -19 58 34m-12-3 13 5 2-14"/></svg></a></div>
 </div>
 <div class="scene">
 <div class="halo" aria-hidden="true"><svg viewBox="0 0 600 600" fill="none">
@@ -45,13 +48,8 @@
 <button class="persona" aria-label="Обо мне, Илья Доренский" aria-haspopup="dialog">
 <img class="mascot" src="assets/ilya.webp" alt="" fetchpriority="high"><span>Обо мне <b>+</b></span>
 </button></div></section>
-<section class="videos" id="videos" tabindex="-1"><div class="wrap reveal">
-<div class="secthead"><h2>Разберём <em>на примере</em></h2><p>Два коротких видео о том, как работают формулы в обычной жизни.</p></div>
-<div class="experiment">
-<div class="track" aria-hidden="true"><i class="orb gold"></i><i class="orb jade"></i></div>
-<button class="repeat" aria-label="Повторить столкновение шаров"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg></button>
-</div>
-<p class="law" hidden><strong>Импульс сохраняется.</strong> У шаров одинаковая масса. При лобовом упругом ударе первый шар останавливается, а второй движется с его прежней скоростью.</p>
+<section class="videos" id="videos" tabindex="-1"><div class="field" aria-hidden="true"></div><div class="wrap reveal">
+<div class="secthead"><h2>Разберём<br><em>на примере</em></h2><p>Две пиццы или одна большая? Зачем смартфону чехол? <i>За минуту — от вопроса до формулы.</i></p></div>
 <div class="films">
 <button class="film pizza" data-src="pizza" aria-label="Смотреть видео о площади пиццы">
 <span class="subject">Математика</span>
@@ -63,13 +61,18 @@
 <strong>Как чехол<br>смягчает удар?</strong>
 <span class="film-art"><span class="device"><img src="assets/phone.webp" alt=""></span></span>
 <span class="watch"><i><svg><use href="#play"/></svg></i>0:44</span></button>
+</div>
+<div class="experiment">
+<div class="equation" aria-label="Импульс мяча равен произведению массы на скорость"><i>p</i><b>=</b><span>m</span><i>v</i></div>
+<span class="legend">Импульс мяча</span>
+<button class="repeat" aria-label="Повторить бросок">Повторить бросок<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg></button>
 </div></div></section>
-<section id="manual" class="manual wrap reveal">
+<section id="manual" class="manual wrap reveal"><div class="compass" aria-hidden="true"><i></i><i></i><i></i></div>
 <button class="volume" aria-label="Открыть пособие и полистать страницы"><img src="assets/p1.webp" alt="Математика на ОГЭ. Задания 1–25" loading="lazy"></button>
 <div><p class="label"><svg><use href="#book"/></svg>Авторское пособие</p>
 <h2>Математика<br><em>на ОГЭ</em></h2>
-<p class="body">В книге собраны все 25 типов заданий. Откройте её на теме «Окружность» и пройдите путь от теории к практике. Дальше — разбор решения и памятка для повторения.</p>
-<button class="text browse">Открыть книгу<svg><use href="#arr"/></svg></button>
+<p class="body">В пособии я разобрал все 25 заданий ОГЭ. Здесь можно полистать две главы из второй части — про графики с модулем и геометрию. Сначала попробуйте решить задачу сами, потом сверьтесь с разбором.</p>
+<button class="text browse">Полистать вторую часть<svg><use href="#arr"/></svg></button>
 </div></section>
 <section class="lessons" id="lessons"><div class="wrap reveal">
 <div><p class="label"><i></i>Индивидуально онлайн</p>
@@ -82,6 +85,25 @@
 <details><summary>Стоимость за 60 минут</summary><dl><div><dt>Школьная программа</dt><dd>1 700 ₽</dd></div><div><dt>ОГЭ по математике или физике</dt><dd>1 900 ₽</dd></div><div><dt>ЕГЭ по базовой математике</dt><dd>1 900 ₽</dd></div><div><dt>ЕГЭ по профильной математике или физике</dt><dd>2 100 ₽</dd></div></dl></details></div>
 </div></section>
 </main>
+<section class="reviews" id="reviews">
+<div class="wrap reveal">
+<h2>Ученики <em>и родители</em></h2>
+<div class="stories" role="group" aria-label="Выберите отзыв">
+<button aria-pressed="true"><span>86</span>Математика</button>
+<button aria-pressed="false"><span>5</span>Физика</button>
+<button aria-pressed="false"><span>С</span>София</button>
+<button aria-pressed="false"><span>В</span>Вячеслав</button>
+<button aria-pressed="false"><span>А</span>Андрей</button>
+</div>
+<div class="response" aria-live="polite" aria-atomic="true">
+<figure><blockquote>«Результаты пришли, у меня 86 баллов по математике!!!»</blockquote><figcaption>Фрагмент сообщения ученика в Telegram</figcaption></figure>
+<figure hidden><blockquote>«Илья, здравствуйте! Мы получили результаты — ОГЭ по физике, 5! Очень благодарны вам за подготовку и поддержку.»</blockquote><figcaption>Сообщение родителей в Telegram</figcaption></figure>
+<figure hidden><blockquote>«Хороший репетитор. Дочь занималась математикой перед ОГЭ, пробелы закрыли, экзамен сдала. Всё понравилось.»</blockquote><figcaption>София · Отзыв на Авито</figcaption></figure>
+<figure hidden><blockquote>«Занимались физикой для подготовки к ЕГЭ. Хорошо объясняет теорию и задачи, разбирает ошибки. Результатом довольны, экзамен сдан.»</blockquote><figcaption>Вячеслав · Отзыв на Авито</figcaption></figure>
+<figure hidden><blockquote>«Илья быстро нашёл контакт с дочерью, хотя она сначала вообще не хотела заниматься…»</blockquote><figcaption>Андрей · Фрагмент отзыва на Авито</figcaption></figure>
+</div>
+<div class="step"><button aria-label="Предыдущий отзыв"><svg><use href="#arr"/></svg></button><button aria-label="Следующий отзыв"><svg><use href="#arr"/></svg></button></div>
+</div></section>
 <footer id="contacts"><div class="wrap">
 <div class="contact"><h2>Будем <em>на связи</em></h2><div><a href="https://t.me/mathphys_with_ilya" target="_blank" rel="noopener"><svg><use href="#plane"/></svg>@mathphys_with_ilya</a><a href="tel:+79106056157">+7 910 605 61 57</a></div></div>
 <div class="end"><a href="#top" class="brand"><img src="assets/logo.svg" alt="" width="32" height="32">Илья Доренский</a><a class="text" href="#top">Наверх<svg><use href="#arr"/></svg></a></div>
@@ -96,7 +118,7 @@
 <p>Например, что выгоднее заказать за одни и те же деньги — одну большую пиццу или две маленькие? Вот тут и пригодится площадь круга.</p>
 <a class="text" href="#manual">Заглянуть в моё пособие<svg><use href="#arr"/></svg></a>
 </div></article></dialog>
-<dialog id="reader" aria-label="Фрагменты пособия"><button class="close" aria-label="Закрыть пособие">×</button><div class="binding"><div class="paper"><img id="page" alt=""></div>
+<dialog id="reader" aria-label="Фрагменты пособия"><button class="close" aria-label="Закрыть пособие">×</button><div class="chapters"><button aria-pressed="true">№ 22 · Графики</button><button aria-pressed="false">№ 23 · Геометрия</button></div><div class="binding"><div class="paper"><img id="page" alt=""></div>
 <div class="leaf" hidden aria-hidden="true"><img alt=""><i></i></div></div>
 <div class="controls"><button id="prev" aria-label="Предыдущая страница"><svg><use href="#arr"/></svg></button><span aria-live="polite"></span><button id="next" aria-label="Следующая страница"><svg><use href="#arr"/></svg></button><button id="zoom" aria-label="Увеличить страницу" aria-pressed="false">+</button></div></dialog>
 </body></html>
