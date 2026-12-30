@@ -13,9 +13,9 @@
 <link rel="preload" href="assets/onest.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="assets/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/cg-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=motion24">
-<script src="site.js?v=motion24" defer></script>
-<link rel="preload" as="image" href="assets/approach.webp"><link rel="preload" as="image" href="assets/gesture.webp">
+<link rel="stylesheet" href="style.css?v=studio25">
+<script src="site.js?v=studio25" defer></script>
+<link rel="preload" as="image" href="assets/walk.webp">
 <link rel="preload" href="assets/p1.webp" as="image">
 </head>
 <body>
@@ -102,6 +102,7 @@
 <h2>Математика<br><em>на ОГЭ</em></h2>
 <p class="body">В пособии я разобрал все 25 типов заданий ОГЭ. Попробуйте задачу № 11 из раздела № 23. Как найти часть диагонали, если известны её длина и основания трапеции?</p>
 <button class="text browse">Открыть задачу № 11<svg><use href="#arr"/></svg></button>
+<p class="fineprint">Также можно <a href="https://t.me/mathphys_with_ilya" target="_blank" rel="noopener" title="Целиком или по отдельным заданиям">приобрести пособие</a>.</p>
 </div></section>
 <section class="lessons" id="lessons"><div class="waveprint" aria-hidden="true"><svg viewBox="0 0 1300 400" preserveAspectRatio="none"><path d="M-50 135 Q300 390 650 200 T1400 400"/><path d="M-50 153 Q300 399 650 212 T1400 404"/><path d="M-50 171 Q300 408 650 224 T1400 408"/><path d="M-50 189 Q300 417 650 236 T1400 412"/><path d="M-50 207 Q300 426 650 248 T1400 416"/><path d="M-50 225 Q300 435 650 260 T1400 420"/><path d="M-50 243 Q300 444 650 272 T1400 424"/><path d="M-50 261 Q300 453 650 284 T1400 428"/></svg></div><div class="wrap reveal">
 <div><p class="label"><i></i>Индивидуально онлайн</p>
@@ -133,18 +134,25 @@
 <div class="contact"><h2>Будем <em>на связи</em></h2><div><a href="https://t.me/mathphys_with_ilya" target="_blank" rel="noopener"><svg><use href="#plane"/></svg>@mathphys_with_ilya</a><a href="tel:+79106056157">+7 910 605 61 57</a></div></div>
 <div class="end"><a href="#top" class="brand"><img src="assets/logo.svg" alt="" width="32" height="32">Илья Доренский</a><a class="text" href="#top">Наверх<svg><use href="#arr"/></svg></a></div>
 </div></footer>
-<dialog id="player" aria-label="Видеоразбор"><button class="close" aria-label="Закрыть видео">×</button><video playsinline controls preload="none"></video></dialog>
+<dialog id="player" aria-label="Видеоразбор"><div class="cinema">
+<button class="close" aria-label="Свернуть видео"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg>Свернуть</button>
+<video playsinline controls preload="none"></video></div></dialog>
 
 <dialog id="reader" aria-label="Задание 23. Задача 11. Подобие треугольников"><button class="close" aria-label="Закрыть пособие">×</button><div class="chapters"><button aria-pressed="true">Теория</button><button aria-pressed="false">Практика</button><button aria-pressed="false">Разбор</button><button aria-pressed="false">Памятка</button></div><div class="binding"><div class="paper"><img id="page" alt=""></div>
 <canvas class="leaf" hidden aria-hidden="true"></canvas></div>
 <form class="answer" hidden><label>MC = <input inputmode="decimal" aria-label="Длина MC" autocomplete="off" maxlength="10" required></label><button>Проверить</button><output aria-live="polite"></output></form><div class="controls"><button id="prev" aria-label="Предыдущая страница"><svg><use href="#arr"/></svg></button><span aria-live="polite"></span><button id="next" aria-label="Следующая страница"><svg><use href="#arr"/></svg></button><button id="zoom" aria-label="Увеличить страницу" aria-pressed="false">+</button></div></dialog>
-<dialog id="zoomReview" aria-label="Скриншот отзыва"><button class="close" aria-label="Закрыть отзыв">×</button><img alt=""></dialog>
+<dialog id="zoomReview" aria-label="Скриншот отзыва"><button class="close" aria-label="Закрыть отзыв">×</button><img alt=""><details><summary>Читать отзыв текстом</summary><p dir="auto"></p></details></dialog>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0"><defs>
+<filter id="clarity" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
+<feGaussianBlur stdDeviation="1.25" edgeMode="duplicate" result="blur"/>
+<feComposite in="SourceGraphic" in2="blur" operator="arithmetic" k2="1.78" k3="-.78"/>
+</filter></defs></svg>
 <dialog id="show" aria-label="Об Илье Доренском">
 <button class="close" aria-label="Закрыть знакомство">×</button>
 <div class="veil"></div>
 <div class="foot" aria-hidden="true"></div>
 <img class="stack" alt="" src="assets/stack.webp">
-<div class="actor" aria-hidden="true"><i></i></div>
+<canvas class="actor" width="800" height="1080" aria-hidden="true"></canvas>
 <button class="smart" aria-label="Перейти к разбору падения телефона">
 <span class="phone-cover"></span>
 <span class="profile">

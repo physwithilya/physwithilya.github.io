@@ -28,12 +28,38 @@ all('dialog').forEach(modal=>{
   modal.querySelector('.close').onclick=()=>modal.close();
   modal.onclick=e=>{if(e.target===modal)modal.close()};
 });
+const cinema=$('.cinema');
+const fullscreen=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function shrink(){
+  if(fullscreen()!==cinema)return;
+  const off=document.exitFullscreen||document.webkitExitFullscreen;
+  if(off)Promise.resolve(off.call(document)).catch(()=>{});
+}
+function screenChange(){
+  if(fullscreen()===cinema){
+    if(!player.open){shrink();return}
+    cinema.classList.add('expanded');
+  }else if(cinema.classList.contains('expanded')){
+    cinema.classList.remove('expanded');
+    if(player.open)player.close()
+  }
+}
+for(const event of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(event,screenChange);
 all('.film').forEach(btn=>btn.onclick=()=>{
   player.setAttribute('aria-label',btn.getAttribute('aria-label'));
   video.src='assets/'+btn.dataset.src+'.mp4';
-  player.showModal();video.play().catch(()=>{});
+  player.showModal();
+  // Keep the exit button inside the fullscreen element. The dialog also fills a tab without the API.
+  const enter=cinema.requestFullscreen||cinema.webkitRequestFullscreen;
+  if(enter)try{Promise.resolve(enter.call(cinema)).catch(()=>{})}catch{}
+  video.play().catch(()=>{});
 });
-player.onclose=()=>{video.pause();video.removeAttribute('src');video.load()};
+player.onclose=()=>{
+  if(player.open)return;
+  cinema.classList.remove('expanded');
+  video.pause();shrink();video.removeAttribute('src');video.load()
+};
+
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 // The same axes and objects stay in the page while the teacher walks.
 const solid=$('#solid'),trace=$('#tracer'),guide=$('#project'),wave=$('#harmonic'),tip=$('#waveTip');
@@ -43,7 +69,7 @@ const panels=faces.map(()=>solid.appendChild(document.createElementNS('http://ww
 let motionID,visible=true,lastTick=-100;
 function diagram(ms){
  if(!visible)return;
- if(ms-lastTick>=32||reduced.matches){
+ if(ms-lastTick>=(document.body.classList.contains("performing")?88:32)||reduced.matches){
  lastTick=ms;
  const t=ms/1000,a=.63+t*.36,b=.48+Math.sin(.57*t)*.21;
  const points=corners.map(([x,y,z])=>{
@@ -71,7 +97,7 @@ function runDiagrams(){cancelAnimationFrame(motionID);diagram(reduced.matches?0:
 if('IntersectionObserver' in window)new IntersectionObserver(items=>{visible=items[0].isIntersecting;runDiagrams()}).observe(scene);
 reduced.addEventListener?.('change',runDiagrams);runDiagrams();
 
-// The only displayed reviews are clipped screenshots, never reconstructed text.
+// The original screenshots are accompanied by optional, readable transcriptions.
 const sources=[[
   ['vyacheslav','Вячеслав · ЕГЭ по физике','Занимались физикой для подготовки к ЕГЭ. Хорошо объясняет теорию и задачи, разбирает ошибки. Результатом довольны, экзамен сдан.'],
   ['sofia','София · ОГЭ по математике','Хороший репетитор. Дочь занималась математикой перед ОГЭ, пробелы закрыли, экзамен сдала. Всё понравилось.'],
@@ -79,7 +105,7 @@ const sources=[[
   ['denis','Денис · Занятия с сыном','Очень приятный преподаватель. Сын доволен. Будем ходить ещё'],
   ['semyon','Семён · Фрагмент отзыва','Обратились, потому что по физике в школе начались проблемы с оценками. Илья хорошо объясняет даже сложные темы…']
 ],[
-  ['maths','Математика · Сообщение ученика','Результаты пришли, у меня 86 баллов по математике!!! Спасииибоооо вам огромное!!!'],
+  ['maths','Математика · Сообщение ученика','Результаты пришли, у меня 86 баллов по математике!!! 🥳🥳🥳 Спасибоооо вам огромное!!!'],
   ['phys','ОГЭ по физике · Сообщение родителей','Илья, здравствуйте! Мы получили результаты — ОГЭ по физике, 5! Очень благодарны вам за подготовку и поддержку.'],
   ['both','Математика и физика · Две пятёрки','Добрый день! Пришли результаты экзаменов, математика и физика оба на 5! Спасибо Вам огромное за подготовку, очень рады 😊'],
   ['four','Математика · Сообщение родителей','Добрый день! Математику сдали на 4. Для нас это отличный результат, спасибо Вам за помощь!'],
@@ -114,7 +140,11 @@ proof.ontouchend=e=>{
 };
 proof.onclick=e=>{
   if(suppress&&e.detail){suppress=false;return}
-  const img=large.querySelector('img');img.src=shot.src;img.alt=shot.alt;large.showModal()
+  const img=large.querySelector('img');img.src=shot.src;img.alt=shot.alt;
+  large.querySelector('p').textContent=sources[source][review][2];
+  large.querySelector('details').open=false;
+  large.classList.toggle('message',!!source);
+  large.showModal();large.scrollTop=0
 };
 $('.proof').onkeydown=e=>{
   if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();selectProof(review+(e.key==='ArrowRight'?1:-1))}
@@ -124,23 +154,15 @@ selectProof(0);
 // Phone choreography.
 const show=$('#show'),persona=$('.persona'),actor=$('.actor'),smart=$('.smart'),veil=$('.veil'),
  stack=$('.stack'),foot=$('.foot'),profile=$('.profile'),target=$('.film.phone'),device=$('.device');
-// Each entry registers the body axis, crown, ground contact and phone glass in the atlas.
-const data=[
-[207,16,336,256,84,26,47],[590,16,334,639,87,26,46],[970,12,334,1021,84,27,47],[1334,5,335,1396,71,26,45],
-[198,345,675,245,404,21,38],[574,345,676,620,405,21,37],[951,345,676,996,404,21,37],[1328,346,679,1374,405,21,37],
-[197,687,1017,245,746,21,38],[575,687,1017,625,750,24,44],[941,687,1018,994,757,43,75],[1311,692,1017],
-[202,9,335,249,81,23,42],[582,9,337,632,84,22,42],[965,8,336,1015,80,24,43],[1343,10,337,1394,81,25,44],
-[199,345,675,242,413,22,39],[575,345,672,618,411,23,40],[954,345,673,1000,410,29,49],[1334,345,673,1381,411,36,62],
-[194,688,1017,240,767,22,39],[566,690,1017,616,830,22,40],[942,690,1018],[1320,692,1017]
-];
+
 const W=()=>show.clientWidth,H=()=>show.clientHeight,clamp=x=>Math.min(1,Math.max(0,x)),mix=(a,b,t)=>a+(b-a)*t,
  smooth=t=>t*t*(3-2*t),curve=t=>t<.5?4*t*t*t:1-4*(1-t)**3;
 const segment=(t,a,b)=>clamp((t-a)/(b-a)),ease=(t,a,b)=>smooth(segment(t,a,b));
 let raf,state='idle',from,home;
-const portrait=$('.portrait'),actors=[actor,actor.cloneNode(true)];
-actor.after(actors[1]);
-const atlas=['assets/approach.webp','assets/gesture.webp'];
-const atlasReady=Promise.all(atlas.map(src=>{let img=new Image();img.src=src;return img.decode()})).then(()=>true,()=>false);
+const portrait=$('.portrait'),actors=[actor];
+const skin=new Image(),jacket=new Image();
+skin.src='assets/walk.webp';jacket.src='assets/p1.webp';
+const atlasReady=Promise.all([skin.decode(),jacket.decode(),stack.decode()]).then(()=>true,()=>false);
 const windowPos=(el)=>{const r=el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,r.width,r.height]};
 function place(x,y,w,h,angle=0,tilt=0){
   smart.style.transform='translate3d('+(x-smart.offsetWidth/2)+'px,'+(y-smart.offsetHeight/2)+'px,0) perspective(1200px) rotateZ('+angle+'deg) rotateY('+tilt+'deg) scale('+w/smart.offsetWidth+','+h/smart.offsetHeight+')';
@@ -157,48 +179,144 @@ function animate(ms,fn,done){
   }
   frame(start)
 }
-function pose(el,i,x,floor,height,alpha){
- const [axis,crown,footY,u,v,w,h]=data[i],sx=i%4*384,sy=[0,342,683][Math.floor(i%12/4)];
- const k=height/(footY-crown),left=x+(sx-axis)*k,top=floor+(sy-footY)*k;
- if(el.dataset.pose!==String(i)){
-   el.dataset.pose=i;
-   el.style.backgroundImage='url('+atlas[i<12?0:1]+')';
-   el.style.backgroundPosition=-sx+'px '+(-sy)+'px';
-   const screen=el.firstElementChild;
-   screen.style.display=w?'block':'none';
-   if(w)Object.assign(screen.style,{width:w*.82+'px',height:h*.9+'px',left:u-sx-w*.44+'px',top:v-sy-h*.45+'px'});
- }
- el.style.opacity=alpha;
- el.style.transform='translate3d('+left+'px,'+top+'px,0) scale('+k+')';
- return w?[x+(u-axis)*k,floor+(v-footY)*k,w*k,h*k]:null
+// A single costume. Project joints at variable depth, draw each link about its own local axis.
+const pen=actor.getContext('2d');
+const resolution=Math.min(2,Math.max(1.2,Math.round(Math.min(innerHeight*.8,innerWidth*1.12)*devicePixelRatio/49)/10));
+actor.width=Math.round(400*resolution);actor.height=Math.round(540*resolution);
+const pi=Math.PI,sin=Math.sin,cos=Math.cos;
+function layer(x,y,angle,scale,draw){
+  pen.save();pen.translate(x,y);pen.rotate(angle);pen.scale(scale,scale);draw();pen.restore()
 }
-const rise=[[0,0],[.09,1],[.164,2],[.239,3],[.315,4],[.365,6],[.413,5],[.461,13],[.51,14],[.56,6],[.621,7],[.68,15],[.733,7],[.78,8],[.815,16],[.864,17],[.91,18],[.956,19],[1,10]];
-function playPose(track,t,cx,bottom,height,opacity){
- let i=0;
- while(i<track.length-1 && t>=track[i+1][0])i++;
- const a=track[i],b=track[i+1]||a;
- const transition=a===b?0:ease(t,mix(a[0],b[0],.68),b[0]);
- const p=pose(actors[i%2],a[1],cx,bottom,height,opacity*(1-ease(transition,.48,1)));
- const other=actors[1-i%2];
- if(!transition){other.style.opacity='0';return p}
- const n=pose(other,b[1],cx,bottom,height,opacity*ease(transition,0,.52));
- return p&&n?blend(p,n,transition):p||n
+function cut(path,x,y,w,h,anchorX,anchorY){
+  pen.save();pen.translate(-anchorX,-anchorY);pen.clip(new Path2D(path));
+  pen.drawImage(skin,x,y,w,h,x,y,w,h);pen.restore()
 }
-function walk(t,opacity=1){
+function fill(path,color){pen.fillStyle=color;pen.fill(new Path2D(path))}
+function grad(x,w,colors){
+ const g=pen.createLinearGradient(x,0,x+w,0);
+ colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g
+}
+const knit=['#383536','#302e2e','#282626','#262424','#1f1d1d','#191717','#151414'];
+const chinos=['#73564a','#694d40','#62463a','#5d4338','#583e34','#4f372e','#402d27'];
+function link(a,b,r,s,tones,fold,cuff=false){
+ const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.max(.5,Math.hypot(dx,dy));
+ const angle=Math.atan2(-dx,dy);
+ layer(a[0],a[1],angle,1,()=>{
+  const arc=new Path2D();
+  arc.arc(0,0,r,pi,2*pi);
+  arc.quadraticCurveTo(r+1,l*.36,s,l);
+  if(cuff)arc.quadraticCurveTo(0,l+2,-s,l);else arc.arc(0,l,s,0,pi);
+  arc.quadraticCurveTo(-r-1,l*.45,-r,0);arc.closePath();
+  pen.clip(arc);
+  const c=Math.max(r,s)+1;
+  pen.fillStyle=grad(-c,c*2,cos(angle)<0?tones.slice().reverse():tones);
+  pen.fillRect(-c,-r,c*2,l+s+r);
+  // Fine fabric and seam shading.
+  pen.globalAlpha=.13;
+  for(let i=-r+2;i<r;i+=2){
+    pen.fillStyle=i%4?'#b7ac961f':'#08040035';pen.fillRect(i,-r,1,l+s+r)
+  }
+  pen.globalAlpha=1;
+  if(fold){
+    pen.translate(0,l);pen.scale(s/20,s/20);
+    fill('M-20 -6Q-10 -1 8 -6Q-10 3 -20 1Z','#11090024');
+    fill('M-19 -5Q-11 -7 4 -6Q-11 -4 -19 -3Z','#faf1de0c')
+  }
+ })
+}
+function sleeve(a,b,c,dist){
+ link(b,c,15,11.4*dist,knit,false);
+ layer(c[0],c[1],Math.atan2(b[0]-c[0],c[1]-b[1]),dist,()=>{
+   fill('M-12 -11Q0 -9 12 -11L11 3Q0 5 -11 3Z',grad(-12,24,knit))
+ })
+}
+function boot(x,y,side,roll,depth){
+ layer(x,y,roll,depth,()=>{
+  if(side<0)cut('M697 458L733 458L733 500H678V472Z',678,458,56,42,716,460);
+  else cut('M769 458H804L834 476V502H768Z',768,458,66,44,788,460)
+ })
+}
+function handset(hand,scale,angle,drop){
+ const [x,y]=hand;
+ layer(x,y,angle,scale,()=>{
+   if(drop>0){
+    cut('M1296 617L1312 596L1376 591L1377 663L1316 665Z',1295,591,84,76,1323,660);
+    return
+   }
+   cut('M805 64H858V124L832 148L817 139L811 121Z',805,64,54,86,828,140);
+   pen.beginPath();pen.roundRect(-11.9,-71.5,26.6,49.8,3.8);pen.clip();
+   pen.fillStyle='#063126';pen.fillRect(-13,-73,30,55);
+   pen.drawImage(jacket,-12,-66,26.6,37.65);
+   const shine=pen.createLinearGradient(-14,-63,16,-25);
+   shine.addColorStop(0,'#e2feff50');shine.addColorStop(.55,'#ffffff00');shine.addColorStop(1,'#02150f70');
+   pen.fillStyle=shine;pen.fillRect(-13,-73,30,55);
+   pen.fillStyle='#030808';pen.beginPath();pen.roundRect(-3,-71,9,2,1);pen.fill()
+ });
+ return [x+scale*(1.4*cos(angle)+47*sin(angle)),y+scale*(1.4*sin(angle)-47*cos(angle)),29*scale,54*scale]
+}
+function walk(t,opacity=1,slip=0){
  const [x,y,w,h]=from;
- const standing=ease(t,.06,.36),step=segment(t,.318,.775),forward=smooth(step),reach=ease(t,.76,1);
- const sway=Math.sin(step*2*Math.PI),stride=sway*sway;
+ const standing=ease(t,.015,.32),sit=1-standing,step=segment(t,.308,.797),forward=smooth(step),reach=ease(t,.735,1);
+ const sway=sin(step*2*pi),stride=sway*sway,lean=sin(pi*standing);
+ const stumble=ease(slip,.04,.82),rescue=ease(slip,.26,1);
  const endX=W()>=850?Math.min(x-W()*.06,W()*.68):W()*.47;
  const endH=Math.min(H()*.796,W()*(W()<681?1.12:1.28));
- const s=mix(h*.96,Math.min(endH*.82,h*1.17),standing)+forward*(endH-Math.min(endH*.82,h*1.17))+reach*H()*.033;
- const anchor=mix(x-w*.104,x-w*.04,standing),cx=mix(anchor,endX,forward)-sway*s*.023-reach*s*.026;
+ const s=mix(h*.99,Math.min(endH*.82,h*1.17),standing)+forward*(endH-Math.min(endH*.82,h*1.17))+reach*H()*.033;
+ const anchor=mix(x-w*.104,x-w*.04,standing),cx=mix(anchor,endX,forward)-sway*s*.018-reach*s*.027;
  const startY=y+h*.49,restY=Math.min(startY+H()*.038,H()*.95);
- const bottom=mix(mix(startY,restY,standing),Math.min(H()*.935,Math.max(restY+H()*.08,endH+H()*.16)),forward)-stride*s*.014;
- const size=Math.max(10,Math.min(s,bottom-12));
+ const bottom=mix(mix(startY,restY,standing),Math.min(H()*.935,Math.max(restY+H()*.08,endH+H()*.16)),forward);
+ const size=Math.max(10,Math.min(s,bottom-12)),k=size/490;
  foot.style.opacity=opacity*standing*(1-.35*stride);
  foot.style.transform='translate('+(cx-size*.23)+'px,'+(bottom-size*.022)+'px) scale('+size*.46+','+size*.049+')';
- return playPose(rise,t,cx,bottom,size,opacity)
+ actor.style.opacity=opacity;actor.dataset.pose='rig';
+ actor.style.transform='translate3d('+(cx-200*k)+'px,'+(bottom-520*k)+'px,0) scale('+k+')';
+ pen.resetTransform();pen.clearRect(0,0,actor.width,actor.height);pen.scale(resolution,resolution);pen.translate(200,30);
+ const hipX=-9*sit-9*stumble+lean*5,hipY=245-20*sit+18*lean-6*stride+14*stumble+4*reach;
+ const yaw=.012*lean+.035*sway+.025*sit-.083*stumble+.018*reach;
+ const chestX=hipX+12*sit+20*lean+4*sway-11*stumble-6*reach;
+ const shoulderY=hipY-122+9*lean+6*reach;
+ const depth=(z)=>1050/(1050-z);
+ // Alternate planted and lifted feet. The nearer knee advances toward the lens first.
+ function leg(side){
+  const first=side<0,lift=(first?Math.max(0,sway):Math.max(0,-sway))**2;
+  const phase=-side*sin(pi*step)*sin(2*pi*step),z=82*phase+lift*48;
+  const hip=[hipX+side*22,hipY+16];
+  const heel=[mix(side*(35+13*stumble)+side*7*phase,first?8:77,sit),mix(455-28*lift+phase*6,first?448:356,sit)];
+  const knee=[mix((heel[0]+hip[0])/2+side*(4*lift)+17*stumble+(first?-2:2),first?31:99,sit),mix(hipY+107-22*lift,first?265:232,sit)];
+  const calf=depth(z),joint=depth(z+60*sit);
+  boot(heel[0],heel[1],side,(first?-.09:.06)*lift+(first?-.42:.14)*sit,calf);
+  link(knee,heel,18.7*joint,15.8*calf,chinos,false,true);
+  link(hip,knee,25,19.5*joint,chinos,true);
+ }
+ layer(hipX,hipY,0,1,()=>fill('M-45 -13Q-53 23 -33 29L0 21L33 27Q50 19 46 -13Z',grad(-47,94,chinos)));
+ leg(1);leg(-1);
+ const L=[chestX-51,shoulderY+5],R=[chestX+51,shoulderY+6*lean-4*reach];
+ const elbowL=[chestX-75+21*sit+7*sway-8*stumble,shoulderY+76-12*stumble+6*sit];
+ const handL=[mix(chestX-73+10*sway+8*reach,1,sit)+74*rescue,shoulderY+134-19*sit-16*stride-65*rescue+7*sway];
+ const elbowR=[chestX+74+7*sway-4*sit-9*reach+14*stumble,shoulderY+65-12*sit-22*reach+8*stumble];
+ const handR=[mix(chestX+76+8*sway,79,sit)-18*reach+34*stumble,shoulderY+14-15*sit+6*sway+25*reach+28*stumble-16*rescue];
+ const handScale=1+.8*reach+.07*sit;
+ link(R,elbowR,18.5,16,knit,true);link(L,elbowL,19,16,knit,true);
+ layer(chestX,shoulderY,yaw,1,()=>{
+   const tilt=Math.atan2(chestX-hipX,121)-yaw;
+   layer(0,0,tilt,1,()=>{
+     cut('M690 112L729 94L774 91L818 111L800 157L801 246L706 246L710 165Z',688,91,134,157,756,126);
+   });
+   layer(-1, -22+3*lean+4*reach, .062*sit-.065*lean-.04*sway+.09*stumble,1,()=>{
+     if(slip>.45)cut('M1160 523H1248V602L1229 632L1200 627L1167 593Z',1160,523,89,110,1207,627);
+     else cut('M714 4H797V79L773 95L771 103L753 112L736 105L734 88L714 80Z',714,4,84,110,754,104)
+   })
+ });
+ sleeve(L,elbowL,handL,1);
+ layer(...handL,-1.22*sit-.24*sway-1.6*rescue,1+.11*stride,()=>{
+   cut('M669 262L691 262L705 300L698 301L697 316L663 306Z',663,262,44,57,681,264)
+ });
+ link(elbowR,handR,16,12*handScale,knit,false);
+ const tilt=.066*sway-.025*sit+.12*stumble;
+ const grip=handset(handR,handScale,tilt,slip>.42);
+ return [cx+grip[0]*k,bottom+(grip[1]-490)*k,grip[2]*k,grip[3]*k]
 }
+
 // Keep the virtual camera centered on the hand until the expanding bezel hides it.
 function offer(grip,progress){
  const dest=zoomPos(),[,,w,h]=blend(grip,dest,smooth(progress));
@@ -212,7 +330,7 @@ function offer(grip,progress){
 function reset(){
  cancelAnimationFrame(raf);
  state='idle';show.className='';document.body.classList.remove('crash','performing');
- smart.className='smart';
+ smart.className='smart';profile.style.transform='';
  for(const el of [veil,...actors,foot,smart,stack,profile]){el.style.opacity=0;el.style.translate=''}
  portrait.style.opacity='';$('.shadow').style.opacity='';
  show.querySelectorAll('.shard').forEach(el=>el.remove());
@@ -223,7 +341,7 @@ function leave(){
  if(finished)target.focus({preventScroll:true});else persona.focus({preventScroll:true})
 }
 function ready(){
- state='profile';show.className='ready';smart.style.opacity=profile.style.opacity=1;
+ state='profile';profile.style.transform='';show.className='ready';smart.style.opacity=profile.style.opacity=1;
  actors.forEach(el=>el.style.opacity=0);foot.style.opacity=0;veil.style.opacity=1;place(...zoomPos());
  smart.focus({preventScroll:true})
 }
@@ -239,15 +357,15 @@ persona.onclick=async()=>{
  const [x,y,w,h]=from;
  stack.style.width=w+'px';stack.style.height=h*.463+'px';
  stack.style.transform='translate3d('+(x-w*.5)+'px,'+(y+h*.037)+'px,0)';
- animate(4040,p=>{
-    const t=p*4040,a=segment(t,120,2850),z=segment(t,2770,4040),q=ease(t,40,265);
+ animate(4640,p=>{
+    const t=p*4640,a=segment(t,150,3280),z=segment(t,3230,4640),q=ease(t,45,295);
     portrait.style.opacity=1-ease(q,.12,.9);
     stack.style.opacity=q;
     const dest=walk(a,q*(1-ease(z,.29,.585)));
     veil.style.opacity=ease(z,.12,.91);
     smart.style.opacity=ease(z,0,.115);
-    offer(dest,z);
-    profile.style.opacity=ease(z,.54,.97)
+    if(z>0)offer(dest,z);
+    profile.style.opacity=1;profile.style.transform='translateY('+((1-ease(z,.52,.985))*110)+'%)'
  },ready)
 };
 show.onkeydown=e=>{if(state==='profile'&&(e.key==='Enter'||e.key===' ')&&e.target===smart){e.preventDefault();depart()}};
@@ -259,28 +377,23 @@ function scrollAt(y){window.scrollTo({top:y,behavior:'instant'})}
 function depart(){
  state='return';show.className='moving';$('.videos .wrap').classList.remove('away');
  if(reduced.matches||!stack.style.width||!actors[0].dataset.pose){state='done';leave();target.scrollIntoView({block:'center',behavior:'instant'});return}
- let release,catchX,catchY,catchH;
- const retreat=[[0,8],[.26,20],[.65,22],[1,23]];
- animate(2580,p=>{
-   const t=p*2580,back=segment(t,900,2090),z=segment(t,0,1000),slip=segment(t,2090,2580);
-   profile.style.opacity=1-ease(t,0,470);veil.style.opacity=1-ease(t,30,950);
-   const grip=walk(1-.68*back,ease(z,.415,.71));
+ let release;
+ animate(3020,p=>{
+   const t=p*3020,back=segment(t,1070,2330),z=segment(t,0,1150),slip=segment(t,2330,3020);
+   profile.style.transform='translateY('+(110*ease(t,0,520))+'%)';veil.style.opacity=1-ease(t,40,1070);
+   const grip=walk(1-.68*(back+.38*(smooth(back)-back)),ease(z,.415,.71),slip);
    if(!slip){
-     offer(grip,1-z);
-     smart.style.opacity=1-ease(t,853,1010);
+     if(z<1)offer(grip,1-z);else actor.style.translate="";
+     smart.style.opacity=1-ease(t,982,1130);
      return
    }
-   const [x,y,w,h]=from;
-   catchX=x-w*.04-W()*.043*ease(slip,0,.95);
-   catchY=Math.min(y+h*.49+H()*.038,H()*.95);
-   catchH=Math.min(H()*.796*.82,W()*(W()<681?1.12:1.28)*.82,h*1.17,catchY-12)*(1-.065*ease(slip,.12,.66));
-   const held=playPose(retreat,slip,catchX,catchY,catchH,1);
-   const u=segment(slip,.405,1);
-   const start=held||[catchX+catchH*.139,catchY-catchH*.76,catchH*.067,catchH*.118];
-   const [px,py,pw,ph]=start;
-   release=[px+catchH*.135*u,py+catchH*.173*u*u,pw,ph];
-   smart.style.opacity=ease(slip,.4,.52);
-   place(...release,27*u)
+   const u=segment(slip,.42,1);
+   if(!u)release=grip;
+   const [px,py,pw,ph]=release||grip;
+   smart.style.opacity=ease(slip,.35,.42);
+   const drop=[px+pw*1.72*u,py+ph*(2.45*u*u-.4*u),pw,ph];
+   place(...drop,27*u);
+   if(p===1)release=drop
  },()=>fall(release))
 }
 
@@ -370,8 +483,40 @@ function preparePaper(src){
  }
  return paperCache.get(src)
 }
+const volume=$('.volume'),binding=$('.binding');
+let entry;
+function endEntrance(){
+  entry?.cancel();entry=null;
+  volume.style.visibility='';
+  reader.classList.remove('opening');
+}
+function bringCover(){
+  const start=volume.getBoundingClientRect();
+  const view=getComputedStyle(volume),rotation=view.transform,shadow=view.boxShadow;
+  const w=volume.offsetWidth,h=volume.offsetHeight;
+  const move=!reduced.matches&&leaf.animate;
+  page.src=sheet(1);
+  if(move)reader.classList.add('opening');
+  reader.showModal();
+  if(!move)return;
+  const target=binding.getBoundingClientRect();
+  const matrix=new DOMMatrix(rotation==='none'?undefined:rotation);
+  const corners=[[-1,-1],[-1,1],[1,-1],[1,1]].map(([x,y])=>matrix.transformPoint({x:x*w/2,y:y*h/2}));
+  const dx=start.left-Math.min(...corners.map(p=>p.x/p.w))-target.left-target.width/2;
+  const dy=start.top-Math.min(...corners.map(p=>p.y/p.w))-target.top-target.height/2;
+  const offset='translate3d('+dx+'px,'+dy+'px,0) ',scale='scale('+w/target.width+','+h/target.height+')';
+  volume.style.visibility='hidden';
+  entry=binding.animate([
+    {transform:offset+(rotation==='none'?'':rotation)+scale,boxShadow:shadow},
+    {transform:'translate3d(0,0,0) rotateY(0deg) scale(1)',boxShadow:getComputedStyle(binding).boxShadow,offset:.87},
+    {transform:'none'}
+  ],{duration:1640,easing:'cubic-bezier(.36,.03,.24,1)'});
+  return entry.finished.catch(()=>{});
+}
 function display(index,open=false){
   if(index<0||index>=pages.length)return;
+  if(!open)endEntrance();
+
   const backwards=index<current&&!open;
   const [num,title]=pages[index];
   const src=sheet(num),old=open?'assets/p1.webp':sheet(pages[current][0]);
@@ -385,7 +530,7 @@ function display(index,open=false){
   all('.chapters button').forEach((el,k)=>el.setAttribute('aria-pressed',String(k===index)));
   answer.hidden=index!==1;
   page.alt=num===920?'Задание 23. Памятка. Геометрия, основные формулы. Страница 920':'Задача 11. '+title+', страница '+num;
-  if(open)reader.showModal();
+  const arrival=open?bringCover():null;
   if(reduced.matches||!leaf.animate){page.src=src;return}
   const source=backwards?src:old,under=backwards?old:src;
   leaf.hidden=true;
@@ -393,11 +538,28 @@ function display(index,open=false){
   if(open)page.src=source;
   let rafId;
   flip={cancel(){cancelAnimationFrame(rafId);leaf.hidden=true}};
-  const finish=()=>{if(serial===token){page.src=src;leaf.hidden=true;flip=null}};
-  Promise.all([preparePaper(source),preparePaper(under)]).then(([image,back])=>{
+  const finish=()=>{if(serial===token){endEntrance();page.src=src;leaf.hidden=true;flip=null}};
+  Promise.all([preparePaper(source),preparePaper(under),arrival]).then(([image,back])=>{
     if(!image||!back){finish();return}
     if(serial!==token||!reader.open)return;
     page.src=under;
+    if(open){
+      // A stiff, two-sided cover hinged at the left edge, followed by flexible paper leaves.
+      const lid=document.createElement('div'),shade=document.createElement('div');
+      lid.className='hardcover';shade.className='spineShade';
+      const glint=lid.appendChild(document.createElement('i'));
+      binding.append(shade,lid);
+      const opts={duration:2740,easing:'cubic-bezier(.39,.03,.35,1)',fill:'both'};
+      const motion=lid.animate([{transform:'rotateY(0deg)'},{transform:'rotateY(-159deg)',offset:.88},{transform:'rotateY(-178deg)'}],opts);
+      const fade=lid.animate([{opacity:1,offset:.77},{opacity:0}],opts);
+      const light=glint.animate([{opacity:0},{opacity:1,offset:.28},{opacity:0,offset:.53},{opacity:0}],opts);
+      const shadow=shade.animate([{transform:'scaleX(1)',opacity:.5},{transform:'scaleX(.68)',opacity:1,offset:.45},{transform:'scaleX(.07)',opacity:0}],opts);
+      const clearCover=()=>{for(const a of [motion,fade,light,shadow])a.cancel();lid.remove();shade.remove()};
+      flip.cancel=clearCover;
+      motion.finished.then(()=>{clearCover();finish()},()=>{});
+      return
+    }
+
     const c=leaf.getContext('2d');
     if(!c){finish();return}
     const width=Math.ceil(Math.min(900,Math.max(440,leaf.parentElement.clientWidth*devicePixelRatio)));
@@ -437,7 +599,7 @@ function display(index,open=false){
         const A=shape[j],B=shape[j+1],dx=B.x-A.x;
         if(Math.abs(dx)<.02)continue;
         c.save();c.transform(dx/unit,(B.y-A.y)/unit,0,A.h/height,A.x,A.y);
-        const size=unit+Math.min(1.7,.4*unit/Math.abs(dx));
+        const size=unit+Math.min(2.3,1.3*unit/Math.abs(dx));
         if(dx>0){
           c.drawImage(front,j*front.width/pieces,0,front.width/pieces,front.height,0,0,size,height);
           c.fillStyle='rgba(35,21,11,'+(.24*(1-Math.cos(B.angle)))+')';
@@ -446,13 +608,13 @@ function display(index,open=false){
           const light= Math.round(220+26*Math.sin(j/pieces*3.1)-16*lift);
           c.fillStyle='rgb('+light+','+(light-1)+','+(light-7)+')';
           c.fillRect(0,0,size,height);
-          if(!open){c.globalAlpha*=.036;c.drawImage(front,j*front.width/pieces,0,front.width/pieces,front.height,0,0,size,height)}
+          c.globalAlpha*=.036;c.drawImage(front,j*front.width/pieces,0,front.width/pieces,front.height,0,0,size,height)
         }
         c.restore()
       }
       c.globalAlpha=1;
     }
-    const start=performance.now(),duration=open?1630:1410;
+    const start=performance.now(),duration=1480;
     function frame(ms){
       if(serial!==token)return;
       const f=clamp((ms-start)/duration),amount=.25*f+.75*smooth(f);
@@ -467,15 +629,16 @@ function settle(){
   serial++;flip?.cancel();flip=null;leaf.hidden=true;
   page.src=sheet(pages[current][0]);
 }
-reader.onclose=()=>{settle();enlarge(false)};
+reader.onclose=()=>{endEntrance();settle();enlarge(false)};
 $('.volume').onclick=$('.browse').onclick=()=>{
+  if(reader.open)return;
   display(0,true);
   pages.slice(1).forEach(([n])=>preparePaper(sheet(n)));
 };
 all('.chapters button').forEach((el,i)=>el.onclick=()=>{if(current!==i)display(i)});
 prev.onclick=()=>display(current-1);
 next.onclick=()=>display(current+1);
-zoom.onclick=()=>{settle();enlarge(!paper.classList.contains('zoom'))};
+zoom.onclick=()=>{endEntrance();settle();enlarge(!paper.classList.contains('zoom'))};
 page.onclick=e=>{
   const r=page.getBoundingClientRect();
   const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
