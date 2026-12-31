@@ -248,12 +248,12 @@ async function clipFor(name,matteOnly=false){
 function prepare(){
  if(!approach){
   const apple=/Apple/.test(navigator.vendor)&&/Mobile|Safari/.test(navigator.userAgent)&&!/Chrome\//.test(navigator.userAgent);
-  approach=clipFor('stand26',apple).catch(()=>null)
+  approach=clipFor('stand27',apple).catch(()=>null)
  }
  return approach
 }
 function prepareBack(clip){
- if(!back)back=clipFor('back26',!!clip.paint).catch(()=>null);
+ if(!back)back=clipFor('back27',!!clip.paint).catch(()=>null);
  return back
 }
 
@@ -358,7 +358,7 @@ function body(f,z=0){
 function grip(f){
  // Projected centers, widths and angle from the phone's own geometry.
  const [x,y,k]=camera(f);
- const [cx,cy,w]=f<300?[408.49,466.09,76.37]:[554.91,563.71,65.76];
+ const [cx,cy,w]=f<300?[408.49,464.87,76.37]:[572.25,530.38,65.65];
  return [x+(cx-48)*k,y+(cy-160)*k,w*k,w*1.94*k]
 }
 function handoff(f,t){
@@ -416,13 +416,16 @@ persona.onclick=async()=>{
  if(!first){approach=null;ready();return}
  if(!await timed(seek(first.v,0),1200)){if(id===run)ready();return}
  if(id!==run)return;
- prepareBack(first);
  try{mount(first)}catch{movie=null;ready();return}
  body(0);
- // Swap only once a frame has actually been presented. No change of costume, scale or layer blending.
+ // Paint the dialog and its compositing layers while the matching poster is still visible.
  actor.style.opacity=0;
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+ if(id!==run)return;
  roll(first,0,249,f=>{
   body(f);
+  // Don't compete with the weight shift and first step for the video decoder.
+  if(f>=118&&!back)prepareBack(first);
   if(still.style.opacity!=="0"){
    if(f>0){actor.style.opacity=1;still.style.opacity=0}else actor.style.opacity=0
   }
@@ -514,10 +517,10 @@ function fall(start){
     end=[r.x+r.width/2,r.y+r.height/2-(to-scrollY),w,h];
     actor.style.translate=foot.style.translate='0 '+(home-scrollY)+'px';
     const turn=t*t*(2-t),reach=t*(1-t),magnify=ease(t,.15,.98);
-    const spin=9.86+24*t+347.14*turn;
+    const spin=9.83+24.57*t+346.6*turn;
     const d=mix(start[2],w,magnify),e=mix(start[3],h,magnify);
     const edge=(Math.abs(Math.cos(spin*Math.PI/180))*d+Math.abs(Math.sin(spin*Math.PI/180))*e)*.5;
-    const x=mix(px,end[0],turn)+139*k*reach;
+    const x=mix(px,end[0],turn)+101*k*reach;
     // The camera catches up as the phone accelerates. Start at the hand's release velocity.
     const y=mix(py,end[1],t*t)+355*k*reach+H()*.10*Math.sin(t*Math.PI)**2*(1-t);
     place(Math.max(edge+4,Math.min(x,W()-edge-4)),y,d,e,spin,Math.sin(t*6.28)*29)
