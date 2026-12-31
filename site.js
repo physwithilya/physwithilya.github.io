@@ -68,7 +68,7 @@ const faces=[[0,1,3,2],[4,6,7,5],[0,2,6,4],[1,5,7,3],[0,4,5,1],[2,3,7,6]];
 const panels=faces.map(()=>solid.appendChild(document.createElementNS('http://www.w3.org/2000/svg','path')));
 let motionID,visible=true,lastTick=-100;
 function diagram(ms){
- if(!visible||document.body.classList.contains('performing'))return;
+ if(!visible||document.hidden||document.querySelector('dialog[open]'))return;
  if(ms-lastTick>=32||reduced.matches){
  lastTick=ms;
  const t=ms/1000,a=.63+t*.36,b=.48+Math.sin(.57*t)*.21;
@@ -95,7 +95,9 @@ function diagram(ms){
 }
 function runDiagrams(){cancelAnimationFrame(motionID);diagram(reduced.matches?0:performance.now())}
 if('IntersectionObserver' in window)new IntersectionObserver(items=>{visible=items[0].isIntersecting;runDiagrams()}).observe(scene);
-reduced.addEventListener?.('change',runDiagrams);runDiagrams();
+reduced.addEventListener?.('change',runDiagrams);document.addEventListener('visibilitychange',runDiagrams);
+const backgroundWatch=new MutationObserver(runDiagrams);
+all('dialog').forEach(el=>backgroundWatch.observe(el,{attributes:true,attributeFilter:['open']}));runDiagrams();
 
 // The original screenshots are accompanied by optional, readable transcriptions.
 const sources=[[
@@ -357,7 +359,7 @@ function approach(ms){
  const floorY=mix(mix(base,planted,rise),floor,stride)-stand*.011*roll*roll;
  veil.style.opacity=.66*ease(ms,100,1840);
  foot.style.opacity=ease(ms,715,1320);
- // At 13–16 drawings per second the hands and feet remain legible on smaller screens.
+ // At 11–15 drawings per second the hands and feet remain legible on smaller screens.
  if(ms<374)return expose('sit',Math.min(5,Math.floor(ms/62)),cx,floorY,h);
  if(ms<1320)return expose('rise',Math.floor(12*(ms-374)/946),cx,floorY,h);
  if(ms<2260)return expose('stride',Math.min(11,Math.floor(12*walk)),cx,floorY,h,1,walk);
@@ -414,8 +416,8 @@ persona.onclick=async()=>{
  measure();sceneReady=true;
  let grasp=approach(0);
  switchToArt();
- animate(3080,t=>{grasp=approach(t*3080)},()=>{
-   state='offer';animate(1060,t=>handoff(grasp,t),ready)
+ animate(3510,t=>{grasp=approach(t*3080)},()=>{
+   state='offer';animate(1200,t=>handoff(grasp,t),ready)
  })
 };
 show.oncancel=e=>{e.preventDefault();leave()};
@@ -430,10 +432,10 @@ async function depart(){
  measure();
  const grasp=approach(3080);
  handoff(grasp,1);
- animate(870,t=>handoff(grasp,1-t),()=>{
+ animate(980,t=>handoff(grasp,1-t),()=>{
    state='retreat';smart.style.opacity=profile.style.opacity=0;
    let dropped;
-   animate(1850,t=>{
+   animate(2110,t=>{
     const ms=t*1850,{targetX,full,floor,start,planted,stand}=layout;
     const back=segment(ms,560,1340),s=smooth(back);
     const bob=Math.sin(back*2*Math.PI);
@@ -522,8 +524,193 @@ function fall({hand,angle}){
 }
 
 
-const pages=[[867,'Теория'],[891,'Практика'],[910,'Разбор'],[920,'Памятка']];
-const sheet=n=>'assets/p'+n+'.webp';
+// A continuous family of harmonic curves, with a moving point on the principal curve.
+function installWave(){
+ const hero=$('.hero'),canvas=$('.harmonics'),pen=canvas.getContext('2d');
+ if(!pen)return;
+ const tau=2*Math.PI;
+ let w,h,ratio,runID=0,inView=true,clock=0,stamp=0,targetX=.32,targetY=.5,weight=0,x0=.32,y0=.5,energy=0;
+ const allowed=()=>inView&&!document.hidden&&!document.querySelector('dialog[open]')&&!reduced.matches;
+ function resize(){
+  w=canvas.clientWidth;h=canvas.clientHeight;ratio=Math.min(window.devicePixelRatio||1,2);
+  if(!w||!h)return;
+  canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
+  pen.setTransform(ratio,0,0,ratio,0,0);
+  paint()
+ }
+ function paint(){
+  const phone=w<681;
+  const time=reduced.matches?1.7:clock,offset=.17*Math.sin(time*.4);
+  const a=h*(phone?.124:.29);
+  const v=h*(phone?.278:.5);
+  const tilt=(.5-y0)*energy;
+  const center=phone?.54:.38;
+  const pulse=1+.09*Math.sin(.63*time);
+  const f=(u,j)=>{
+   const d=(u-x0)*(phone?3.5:5);
+   const shift=energy/(1+d*d);
+   const phase=(u-center)*(phone?5.4:7.5)+time*.32-j*.57-.52+offset;
+   return v+a*(Math.sin(phase)*(pulse+j*.26+shift*.16)+j*.16+Math.cos(phase*1.72+.35*time)*.23-tilt*shift*1.4);
+  };
+  pen.clearRect(0,0,w,h);
+  const fade=pen.createLinearGradient(0,0,w,0);
+  fade.addColorStop(0,'rgba(9,126,91,.35)');
+  fade.addColorStop(.14,'rgba(12,134,95,.15)');
+  fade.addColorStop(.31,'rgba(3,128,98,.1)');
+  fade.addColorStop(.46,'rgba(13,127,99,.29)');
+  fade.addColorStop(.66,'rgba(17,135,97,.11)');
+  fade.addColorStop(.83,'rgba(21,143,103,.10)');
+  fade.addColorStop(1,'rgba(21,143,103,.27)');
+  pen.strokeStyle=fade;
+  const steps=Math.max(80,Math.ceil(w/8));
+  for(let i=0;i<16;i++){
+   const j=i/15;
+   pen.lineWidth=i===0?1.55:.88;
+   pen.globalAlpha=i===0?.97:.72-j*.4;
+   pen.beginPath();
+   for(let p=0;p<=steps;p++){
+    let u=p/steps;
+    pen.lineTo(u*w,f(u,j))
+   }
+   pen.stroke()
+  }
+  pen.globalAlpha=1;
+  const u=(.078+time*.044)%1,s=Math.min(1,Math.min(u,1-u)*30);
+  const px=u*w,py=f(u,0);
+  const trail=pen.createLinearGradient(px-w*.132,0,px,0);
+  trail.addColorStop(0,'rgba(0,117,78,0)');trail.addColorStop(1,'rgba(0,117,78,.58)');
+  pen.strokeStyle=trail;pen.lineWidth=1.5;pen.beginPath();
+  for(let j=25;j>=0;j--){const a=u-j*.00533;pen.lineTo(a*w,f(a,0))}
+  pen.stroke();
+  for(let k=2;k>0;k--){
+   pen.fillStyle=k===1?'#098262':'rgba(24,152,115,.14)';
+   pen.beginPath();pen.arc(px,py,(k===1?3.8:9)*s,0,tau);pen.fill()
+  }
+ }
+ function update(ms){
+  if(!stamp||ms-stamp>30){
+   const dt=stamp?Math.min(ms-stamp,72)/1000:0;
+   clock+=dt;stamp=ms;
+   const mix=1-Math.exp(-4.3*dt);
+   x0+=(targetX-x0)*mix;y0+=(targetY-y0)*mix;energy+=(weight-energy)*mix;
+   paint()
+  }
+  runID=requestAnimationFrame(update)
+ }
+ function play(){
+  cancelAnimationFrame(runID);stamp=0;
+  if(allowed())runID=requestAnimationFrame(update);
+  else if(reduced.matches){energy=0;paint()}
+ }
+ hero.addEventListener('pointermove',e=>{
+  if(reduced.matches||e.pointerType==='touch')return;
+  const b=canvas.getBoundingClientRect();
+  targetX=(e.clientX-b.left)/w;targetY=(e.clientY-b.top)/h;weight=1
+ },{passive:true});
+ hero.addEventListener('pointerleave',()=>weight=0);
+ hero.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='touch'){
+   const b=canvas.getBoundingClientRect();
+   targetX=(e.clientX-b.left)/w;targetY=(e.clientY-b.top)/h;weight=1;
+   setTimeout(()=>weight=0,640)
+  }
+ },{passive:true});
+ if('ResizeObserver'in window)new ResizeObserver(resize).observe(canvas);
+ else window.addEventListener('resize',resize);
+ if('IntersectionObserver'in window)new IntersectionObserver(items=>{inView=items[0].isIntersecting;play()}).observe(hero);
+ const pause=new MutationObserver(play);
+ all('dialog').forEach(el=>pause.observe(el,{attributes:true,attributeFilter:['open']}));
+ document.addEventListener('visibilitychange',play);reduced.addEventListener?.('change',play);
+ resize();play()
+}
+installWave();
+
+// The letters settle along the same wave, then stay still while the reader looks around.
+const word=$('.math-word');
+if(!reduced.matches&&word.animate){
+ const glyphs=Array.from(word.textContent,(ch,k)=>{
+  const span=document.createElement('span');
+  span.textContent=ch;return span
+ });
+ word.replaceChildren(...glyphs);
+ function typeWave(entrance){
+  if(reduced.matches)return;
+  glyphs.forEach((g,k)=>{
+   const v=Math.sin(k*.67);
+   const steps=entrance?[
+    {opacity:.05,transform:'translateY(' + (.42-v*.16) + 'em) rotate('+(-6+v*5)+'deg)'},
+    {opacity:1,transform:'translateY(-.035em) rotate(0deg)',offset:.74},
+    {opacity:1,transform:'none'}
+   ]:[{transform:'none'},{transform:'translateY(-.075em)',color:'#078360',offset:.46},{transform:'none'}];
+   g.animate(steps,{duration:entrance?864:660,delay:k*(entrance?39:45),easing:'cubic-bezier(.27,.64,.34,1)',fill:'backwards'})
+  })
+ }
+ typeWave(true);
+ word.addEventListener('pointerenter',e=>{
+  if(e.pointerType==='mouse'&&!word.getAnimations({subtree:true}).length)typeWave(false)
+ })
+}
+
+// All prices remain visible. A native radio group works with touch and arrow keys.
+const rates=$('.rates'),choices=$('.options'),cursor=$('.cursor'),qty=$('.qty span'),money=$('.money'),digits=$('.digits');
+const minus=$('.less'),plus=$('.more');
+let count=1,displayed=digits.textContent.replace(/ /g,' ');
+function chooseRate(){
+ const active=choices.querySelector('input:checked').parentElement;
+ cursor.style.height=active.offsetHeight+'px';
+ cursor.style.transform='translateY('+active.offsetTop+'px)';
+ choices.classList.add('positioned')
+}
+function calculate(){
+ const item=choices.querySelector('input:checked');
+ const noun=count%100>=11&&count%100<=14?'занятий':count%10===1?'занятие':[2,3,4].includes(count%10)?'занятия':'занятий';
+ const total=String(count*Number(item.value)).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' ₽';
+ const old=displayed;
+ qty.textContent=count+' '+noun;
+ minus.disabled=count===1;
+ plus.disabled=count===99;
+ money.querySelector('.sr').textContent=item.nextElementSibling.textContent+', '+qty.textContent+', всего '+total;
+ // Only compare with the target value. A quick second tap may catch two digits in the same slot.
+ if(old===total&&digits.childElementCount)return;
+ displayed=total;
+ digits.replaceChildren(...Array.from(total,(c,i)=>{
+  const span=document.createElement('span');
+  const before=old.at(i-total.length);
+  const now=document.createElement('span');now.textContent=c;span.append(now);
+  if(c!==before&&/\d/.test(c)&&!reduced.matches&&span.animate){
+    const was=document.createElement('span');
+    was.textContent=/^[0-9]$/.test(before)?before:'';span.append(was);
+    const opts={duration:390,delay:24*i,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'};
+    now.animate([{transform:'translateY(108%)'},{transform:'none'}],opts);
+    was.animate([{transform:'none'},{transform:'translateY(-108%)'}],opts).finished.then(()=>was.remove(),()=>was.remove())
+  }
+  return span
+ }))
+}
+minus.onclick=()=>{count=Math.max(1,count-1);calculate()};
+plus.onclick=()=>{count=Math.min(99,count+1);calculate()};
+choices.onchange=()=>{chooseRate();calculate()};
+chooseRate();calculate();
+if('ResizeObserver'in window){
+ const watch=new ResizeObserver(chooseRate);
+ for(const label of choices.querySelectorAll('label'))watch.observe(label)
+}else window.addEventListener('resize',chooseRate);
+document.fonts.ready.then(chooseRate);
+all('.topic button').forEach(button=>{
+ button.onclick=()=>{
+  const opening=button.getAttribute('aria-expanded')!=='true';
+  button.setAttribute('aria-expanded',String(opening));
+  const panel=document.getElementById(button.getAttribute('aria-controls'));
+  panel.inert=!opening;
+  if(opening&&!reduced.matches&&button.animate){
+    const part=button.querySelector('.pencil');
+    if(part)part.animate([{strokeDasharray:1,strokeDashoffset:1},{strokeDasharray:1,strokeDashoffset:0}],{duration:760,easing:'ease-out'})
+  }
+ }
+})
+
+const pages=[[0,'Введение'],[867,'Теория'],[891,'Практика'],[910,'Разбор'],[920,'Памятка']];
+const sheet=n=>n<2?'assets/oge-cover.webp':'assets/p'+n+'.webp';
 const answer=$('.answer');
 answer.onsubmit=e=>{
   e.preventDefault();
@@ -578,52 +765,89 @@ function bringCover(){
   ],{duration:1640,easing:'cubic-bezier(.36,.03,.24,1)'});
   return entry.finished.catch(()=>{});
 }
+const foreword=$('.foreword'),peek=$('.peek button'),noteTip=$('#tipText');
+function hint(open){
+ peek.setAttribute('aria-expanded',String(open));
+ foreword.classList.toggle('hinted',open);
+ noteTip.setAttribute('aria-hidden',String(!open))
+}
+hint(false);
+peek.onclick=()=>hint(peek.getAttribute('aria-expanded')!=='true');
+foreword.querySelectorAll('[data-go]').forEach(btn=>btn.onclick=()=>display(+btn.dataset.go));
+function showSheet(index){
+ const [id]=pages[index];
+ foreword.hidden=id!==0;foreword.inert=id!==0;
+ page.style.visibility=id===0?'hidden':'';
+ if(id)page.src=sheet(id);
+}
 function display(index,open=false){
-  if(index<0||index>=pages.length)return;
-  if(!open)endEntrance();
-
-  const backwards=index<current&&!open;
-  const [num,title]=pages[index];
-  const src=sheet(num),old=open?'assets/p1.webp':sheet(pages[current][0]);
-  const token=++serial;
-  flip?.cancel();
-  if(!open)page.src=old;
-  current=index;
-  enlarge(false);
-  prev.disabled=index===0;next.disabled=index===pages.length-1;
-  $('.controls span').textContent=num===920?'№ 23 · Памятка':'№ 23 · Задача 11';
-  all('.chapters button').forEach((el,k)=>el.setAttribute('aria-pressed',String(k===index)));
-  answer.hidden=index!==1;
-  page.alt=num===920?'Задание 23. Памятка. Геометрия, основные формулы. Страница 920':'Задача 11. '+title+', страница '+num;
-  const arrival=open?bringCover():null;
-  if(reduced.matches||!leaf.animate){page.src=src;return}
-  const source=backwards?src:old,under=backwards?old:src;
-  leaf.hidden=true;
-
-  if(open)page.src=source;
-  let rafId;
-  flip={cancel(){cancelAnimationFrame(rafId);leaf.hidden=true}};
-  const finish=()=>{if(serial===token){endEntrance();page.src=src;leaf.hidden=true;flip=null}};
-  Promise.all([preparePaper(source),preparePaper(under),arrival]).then(([image,back])=>{
-    if(!image||!back){finish();return}
+ if(index<0||index>=pages.length||(!open&&index===current))return;
+ const before=current,backwards=index<before&&!open;
+ const [num,title]=pages[index],src=sheet(num);
+ const old=open?sheet(1):sheet(pages[before][0]);
+ const token=++serial;
+ if(!open)endEntrance();
+ flip?.cancel();flip=null;
+ if(foreword.contains(document.activeElement)&&index!==0)all('.chapters button')[index].focus({preventScroll:true});
+ current=index;
+ enlarge(false);
+ if(open)hint(false);
+ prev.disabled=index===0;next.disabled=index===pages.length-1;zoom.disabled=!num;
+ $('.controls span').textContent=!num?'От автора':num===920?'№ 23 · Памятка':'№ 23 · Задача 11';
+ all('.chapters button').forEach((el,k)=>el.setAttribute('aria-pressed',String(k===index)));
+ answer.hidden=num!==891;
+ page.alt=!num?'':num===920?'Задание 23. Памятка. Геометрия, основные формулы. Страница 920':'Задача 11. '+title+', страница '+num;
+ leaf.hidden=true;
+ if(open){foreword.hidden=true;page.style.visibility=''}
+ const arrival=open?bringCover():null;
+ if(reduced.matches||!leaf.animate){showSheet(index);return}
+ let rafId;
+ const finish=()=>{
+  if(serial!==token)return;
+  endEntrance();showSheet(index);leaf.hidden=true;flip=null
+ };
+ flip={cancel(){cancelAnimationFrame(rafId);leaf.hidden=true}};
+ // The frontispiece is a real interactive leaf. Its links and the diagram move with the paper.
+ if(open||before===0||index===0){
+   const imageURL=open?sheet(1):(backwards?old:src);
+   Promise.all([preparePaper(imageURL),arrival]).then(([image])=>{
     if(serial!==token||!reader.open)return;
-    page.src=under;
+    if(!image){finish();return}
+    let lid;
     if(open){
-      // A stiff, two-sided cover hinged at the left edge, followed by flexible paper leaves.
-      const lid=document.createElement('div'),shade=document.createElement('div');
-      lid.className='hardcover';shade.className='spineShade';
-      const glint=lid.appendChild(document.createElement('i'));
-      binding.append(shade,lid);
-      const opts={duration:2740,easing:'cubic-bezier(.39,.03,.35,1)',fill:'both'};
-      const motion=lid.animate([{transform:'rotateY(0deg)'},{transform:'rotateY(-159deg)',offset:.88},{transform:'rotateY(-178deg)'}],opts);
-      const fade=lid.animate([{opacity:1,offset:.77},{opacity:0}],opts);
-      const light=glint.animate([{opacity:0},{opacity:1,offset:.28},{opacity:0,offset:.53},{opacity:0}],opts);
-      const shadow=shade.animate([{transform:'scaleX(1)',opacity:.5},{transform:'scaleX(.68)',opacity:1,offset:.45},{transform:'scaleX(.07)',opacity:0}],opts);
-      const clearCover=()=>{for(const a of [motion,fade,light,shadow])a.cancel();lid.remove();shade.remove()};
-      flip.cancel=clearCover;
-      motion.finished.then(()=>{clearCover();finish()},()=>{});
-      return
+     page.style.visibility='hidden';
+     foreword.hidden=false;foreword.inert=true;
+     lid=document.createElement('div');lid.className='hardcover';binding.append(lid);
+     lid.appendChild(document.createElement('i'))
+    }else{
+     page.src=imageURL;page.style.visibility='';
+     lid=foreword;lid.hidden=false;lid.inert=true;
     }
+    const shade=document.createElement('div');shade.className='spineShade';binding.append(shade);
+    binding.classList.add('unfolding');
+    const opts={duration:open?2650:1460,easing:open?'cubic-bezier(.39,.03,.35,1)':'cubic-bezier(.36,.1,.24,1)',fill:'both',direction:backwards?'reverse':'normal'};
+    const motion=lid.animate([{transform:'rotateY(0)'},{transform:'rotateY(-159deg)',offset:.88},{transform:'rotateY(-178deg)'}],opts);
+    const fade=lid.animate([{opacity:1,offset:.77},{opacity:0}],opts);
+    const light=open?lid.firstElementChild.animate([{opacity:0},{opacity:1,offset:.28},{opacity:0,offset:.53},{opacity:0}],opts):null;
+    const shadow=shade.animate([{transform:'scaleX(1)',opacity:.43},{transform:'scaleX(.68)',opacity:1,offset:.45},{transform:'scaleX(.07)',opacity:0}],opts);
+    const clear=()=>{
+     for(const a of [motion,fade,light,shadow])a?.cancel();
+     if(open)lid.remove();
+     shade.remove();binding.classList.remove('unfolding')
+    };
+    flip.cancel=clear;
+    motion.finished.then(()=>{clear();finish()},()=>{})
+   }).catch(finish);
+   return
+ }
+ foreword.hidden=true;foreword.inert=true;page.style.visibility='';
+ page.src=old;
+ const source=backwards?src:old,under=backwards?old:src;
+ Promise.all([preparePaper(source),preparePaper(under)]).then(([image,back])=>{
+    if(serial!==token||!reader.open)return;
+    if(!image||!back){finish();return}
+    page.src=under;
+
 
     const c=leaf.getContext('2d');
     if(!c){finish();return}
@@ -692,9 +916,9 @@ function display(index,open=false){
 
 function settle(){
   serial++;flip?.cancel();flip=null;leaf.hidden=true;
-  page.src=sheet(pages[current][0]);
+  showSheet(current);
 }
-reader.onclose=()=>{endEntrance();settle();enlarge(false)};
+reader.onclose=()=>{if(reader.open)return;endEntrance();settle();enlarge(false)};
 $('.volume').onclick=$('.browse').onclick=()=>{
   if(reader.open)return;
   display(0,true);
@@ -712,11 +936,11 @@ page.onclick=e=>{
 };
 document.addEventListener('keydown',e=>{
   if(!reader.open||e.target.tagName==='INPUT'||paper.classList.contains('zoom'))return;
-  if(e.key==='ArrowRight')display(current+1);
-  if(e.key==='ArrowLeft')display(current-1);
+  if(e.key==='ArrowRight'){e.preventDefault();display(current+1)}
+  if(e.key==='ArrowLeft'){e.preventDefault();display(current-1)}
 });
-paper.ontouchstart=e=>{touch=e.touches.length===1?e.touches[0]:null};
-paper.ontouchend=e=>{
+binding.ontouchstart=e=>{touch=e.touches.length===1?e.touches[0]:null};
+binding.ontouchend=e=>{
   if(!touch||paper.classList.contains('zoom'))return;
   let dx=e.changedTouches[0].clientX-touch.clientX,dy=e.changedTouches[0].clientY-touch.clientY;
   if(Math.abs(dx)>44&&Math.abs(dx)>1.6*Math.abs(dy))display(current-Math.sign(dx));

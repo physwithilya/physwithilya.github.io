@@ -13,10 +13,10 @@
 <link rel="preload" href="assets/onest.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="assets/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/cg-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=drawn28">
-<script src="site.js?v=drawn28" defer></script>
+<link rel="stylesheet" href="style.css?v=wave29">
+<script src="site.js?v=wave29" defer></script>
 <link rel="preload" as="image" href="assets/ilya-sit.webp">
-<link rel="preload" href="assets/p1.webp" as="image">
+<link rel="preload" href="assets/oge-cover.webp" as="image">
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
@@ -24,19 +24,32 @@
 <symbol id="arr" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4.9q0-2.6 2.4-1.3l12 7.1q2.1 1.3 0 2.6l-12 7.1Q6 21.7 6 19z"/></symbol>
 <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+<!-- Local lighting for the graphite knit in all 54 poses. Keep the warm skin and trousers intact. -->
+<filter id="knit" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
+  <feColorMatrix type="matrix" in="SourceGraphic" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -11 0 8.25 1.95 0" result="cool"/>
+  <feColorMatrix type="matrix" in="SourceGraphic" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  7 -9 0 1.85 0" result="ash"/>
+  <feComposite operator="in" in="cool" in2="ash" result="fabric"/>
+  <feComponentTransfer in="SourceGraphic" result="black">
+    <feFuncR type="table" tableValues="0 .039 .096 .225 .45 .64 .75 .875 1"/>
+    <feFuncG type="table" tableValues="0 .043 .108 .238 .46 .64 .75 .875 1"/>
+    <feFuncB type="table" tableValues="0 .048 .114 .245 .47 .64 .75 .875 1"/>
+  </feComponentTransfer>
+  <feComposite in="black" in2="fabric" operator="in"/>
+  <feComposite operator="over" in2="SourceGraphic"/>
+</filter>
 </defs></svg>
 <header id="top"><div class="wrap bar">
 <a class="brand" href="#top"><img src="assets/logo.svg" alt="" width="42" height="42">Илья Доренский</a>
 <nav id="links"><a href="#videos">Видеоразборы</a><a href="#manual">Пособие</a><a href="#lessons">Занятия</a><a href="#reviews">Отзывы</a><a href="#contacts">Контакты</a></nav>
-<a class="tg" href="https://t.me/mathphys_with_ilya" target="_blank" rel="noopener"><svg><use href="#plane"/></svg>Telegram</a>
+<a class="tg" aria-label="Написать в Telegram" href="https://t.me/mathphys_with_ilya" target="_blank" rel="noopener"><svg><use href="#plane"/></svg>Telegram</a>
 <button id="menu" aria-label="Меню" aria-controls="links" aria-expanded="false"><span></span><span></span></button>
 </div></header>
 <main>
 <section class="hero wrap">
+<canvas class="harmonics" aria-hidden="true"></canvas>
 <div class="copy"><div class="welcome">
-<p class="label"><i></i> Репетитор онлайн</p>
-<h1>Математика<br><em>и физика</em></h1>
-<p class="intro">Я Илья Доренский. Объясняю сложные темы на примерах из жизни и помогаю подготовиться к ОГЭ и ЕГЭ.</p>
+<h1 aria-label="Математика и физика"><span class="math-word">Математика</span><em>и физика</em></h1>
+<p class="intro">Я Илья Доренский, онлайн-репетитор. Объясняю сложные темы на примерах из&nbsp;жизни и помогаю подготовиться к&nbsp;ОГЭ и&nbsp;ЕГЭ.</p>
 </div></div>
 <div class="scene">
 <div class="halo" aria-hidden="true">
@@ -63,7 +76,7 @@
 </defs>
 <image href="assets/ilya-sit.webp" width="1536" height="1024"/>
 <rect x="295.13" y="73.83" width="31.74" height="63.34" rx="4" fill="#061d17"/>
-<image href="assets/p1.webp" x="295.13" y="83.05" width="31.74" height="44.9"/>
+<image href="assets/oge-cover.webp" x="295.13" y="83.05" width="31.74" height="44.9"/>
 <rect x="295.13" y="73.83" width="31.74" height="63.34" rx="4" fill="url(#glassSheen)"/>
 <rect x="306.55" y="75.09" width="8.9" height="2.38" rx="1.19" fill="#030907"/>
 <rect x="306.87" y="134.83" width="8.25" height=".57" rx=".29" fill="#d2e8e4"/>
@@ -85,22 +98,57 @@
 </div>
 </div></section>
 <section id="manual" class="manual wrap reveal"><div class="compass" aria-hidden="true"><i></i><i></i><i></i><svg viewBox="0 0 500 500"><path d="M180 110H320L110 390H390Z"/><circle cx="250" cy="203.33" r="6"/></svg></div>
-<button class="volume" aria-label="Открыть пособие и полистать страницы"><img src="assets/p1.webp" alt="Математика на ОГЭ. Задания 1–25" loading="lazy"></button>
-<div><p class="label"><svg><use href="#book"/></svg>Авторское пособие</p>
-<h2>Математика<br><em>на ОГЭ</em></h2>
-<p class="body">В пособии я разобрал все 25 типов заданий ОГЭ. Попробуйте задачу № 11 из раздела № 23. Как найти часть диагонали, если известны её длина и основания трапеции?</p>
-<button class="text browse">Открыть задачу № 11<svg><use href="#arr"/></svg></button>
+<button class="volume" aria-label="Открыть пособие «Математика для ОГЭ»"><img src="assets/oge-cover.webp" alt="Математика для ОГЭ. Задания 1–25" width="1054" height="1492"></button>
+<div class="jacket-copy">
+<h2>Математика<br><em>для ОГЭ</em></h2>
+<button class="browse"><svg aria-hidden="true"><use href="#book"/></svg>Полистать пособие</button>
 <p class="fineprint">Также можно <a href="https://t.me/mathphys_with_ilya" target="_blank" rel="noopener" title="Целиком или по отдельным заданиям">приобрести пособие</a>.</p>
 </div></section>
-<section class="lessons" id="lessons"><div class="waveprint" aria-hidden="true"><svg viewBox="0 0 1300 400" preserveAspectRatio="none"><path d="M-50 135 Q300 390 650 200 T1400 400"/><path d="M-50 153 Q300 399 650 212 T1400 404"/><path d="M-50 171 Q300 408 650 224 T1400 408"/><path d="M-50 189 Q300 417 650 236 T1400 412"/><path d="M-50 207 Q300 426 650 248 T1400 416"/><path d="M-50 225 Q300 435 650 260 T1400 420"/><path d="M-50 243 Q300 444 650 272 T1400 424"/><path d="M-50 261 Q300 453 650 284 T1400 428"/></svg></div><div class="wrap reveal">
-<div><p class="label"><i></i>Индивидуально онлайн</p>
-<h2>Как проходят<br><em>занятия</em></h2>
-<p class="body">Больше пяти лет я преподаю математику и физику. Сначала прошу ученика рассказать, как он рассуждал. Так проще увидеть, на каком шаге возник вопрос.</p></div>
-<div class="details">
-<details open><summary>Бесплатное пробное занятие</summary><p>Знакомимся, обсуждаем цель и решаем несколько задач. В конце я рассказываю, какие темы стоит повторить и с чего предлагаю начать.</p></details>
-<details><summary>Видеосвязь и общая доска</summary><p>Встречаемся в «Yutu Класс». На интерактивной доске вместе строим графики, рисуем схемы и записываем решение. Здесь же открываем мои учебные материалы.</p></details>
-<details><summary>Что остаётся после урока</summary><p>Отправляю конспект и задания для самостоятельной работы. На следующем занятии разбираем ошибки и пробуем решить похожую задачу без подсказок.</p></details>
-<details><summary>Стоимость за 60 минут</summary><dl><div><dt>Школьная программа</dt><dd>1 700 ₽</dd></div><div><dt>ОГЭ по математике или физике</dt><dd>1 900 ₽</dd></div><div><dt>ЕГЭ по базовой математике</dt><dd>1 900 ₽</dd></div><div><dt>ЕГЭ по профильной математике или физике</dt><dd>2 100 ₽</dd></div></dl></details></div>
+<section class="lessons" id="lessons"><div class="wrap reveal">
+ <div class="classroom">
+  <h2>Как проходят<br><em>занятия</em></h2>
+  <div class="topics">
+   <div class="topic">
+    <h3><button type="button" aria-controls="trial" aria-expanded="true">
+     <svg class="topic-symbol" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="13"/><path d="M18 5V2m0 32v-3M5 18H2m32 0h-3"/><g class="needle"><path d="M13 24l3-8 8-4-4 8z"/><path d="M16 16l4 4"/></g></svg>
+     Бесплатное пробное занятие<i></i>
+    </button></h3>
+    <div class="topic-panel" id="trial"><div><p>Обсуждаем цель и решаем несколько задач. Я прошу ученика объяснить ход мысли. Так мы находим пробелы и составляем план занятий.</p></div></div>
+   </div>
+   <div class="topic">
+    <h3><button type="button" aria-controls="classroom" aria-expanded="false">
+     <svg class="topic-symbol" viewBox="0 0 36 36" aria-hidden="true"><rect x="3" y="5" width="30" height="22" rx="3"/><path d="M18 27v4m-6 0h12"/><path class="pencil" d="M7.5 18c6 0 5-7 10-7s3 11 11 11" pathLength="1"/></svg>
+     Видеосвязь и общая доска<i></i>
+    </button></h3>
+    <div class="topic-panel" id="classroom" inert><div><p>Занимаемся один на один в «Yutu Класс». На общей доске строим графики, рисуем схемы и записываем решение. Там же открываем мои авторские пособия.</p></div></div>
+   </div>
+   <div class="topic">
+    <h3><button type="button" aria-controls="notes" aria-expanded="false">
+     <svg class="topic-symbol" viewBox="0 0 36 36" aria-hidden="true"><path d="M9 4h15l5 5v21a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM23 4v7h6"/><path d="M13 15h10m-10 5h8m-8 5h4"/><path class="pencil" d="m22 24 2 2 5-6" pathLength="1"/></svg>
+     После урока<i></i>
+    </button></h3>
+    <div class="topic-panel" id="notes" inert><div><p>Отправляю конспект и задания для самостоятельной работы. На следующем занятии разбираем ошибки и пробуем решить похожую задачу без подсказок.</p></div></div>
+   </div>
+  </div>
+ </div>
+ <div class="rates">
+  <h3 id="rate-title">Стоимость <em>за 60 минут</em></h3>
+  <div class="options" role="radiogroup" aria-labelledby="rate-title">
+   <label><input type="radio" name="course" value="1700" checked><span>Школьная программа</span><strong>1 700 ₽</strong></label>
+   <label><input type="radio" name="course" value="1900"><span>ОГЭ по математике или физике</span><strong>1 900 ₽</strong></label>
+   <label><input type="radio" name="course" value="1900"><span>ЕГЭ по базовой математике</span><strong>1 900 ₽</strong></label>
+   <label><input type="radio" name="course" value="2100"><span>ЕГЭ по профильной математике или&nbsp;физике</span><strong>2 100 ₽</strong></label>
+   <div class="cursor" aria-hidden="true"></div>
+  </div>
+  <div class="sum-line">
+   <div class="qty" role="group" aria-label="Количество занятий">
+    <button type="button" class="less" aria-label="На одно занятие меньше" disabled><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 10H17"/></svg></button>
+    <span>1 занятие</span>
+    <button type="button" class="more" aria-label="На одно занятие больше"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 10H17M10 3V17"/></svg></button>
+   </div>
+   <output class="money" aria-live="polite" aria-atomic="true"><span class="sr">1 занятие, всего </span><span class="digits" aria-hidden="true">1 700 ₽</span></output>
+  </div>
+ </div>
 </div></section>
 </main>
 <section class="reviews" id="reviews">
@@ -126,7 +174,34 @@
 <button class="close" aria-label="Свернуть видео"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg>Свернуть</button>
 <video playsinline controls preload="none"></video></div></dialog>
 
-<dialog id="reader" aria-label="Задание 23. Задача 11. Подобие треугольников"><button class="close" aria-label="Закрыть пособие">×</button><div class="chapters"><button aria-pressed="true">Теория</button><button aria-pressed="false">Практика</button><button aria-pressed="false">Разбор</button><button aria-pressed="false">Памятка</button></div><div class="binding"><div class="paper"><img id="page" alt=""></div>
+<dialog id="reader" aria-label="Математика для ОГЭ. Фрагмент пособия"><button class="close" aria-label="Закрыть пособие">×</button><div class="chapters" role="group" aria-label="Страницы пособия"><button aria-pressed="true">Введение</button><button aria-pressed="false">Теория</button><button aria-pressed="false">Практика</button><button aria-pressed="false">Разбор</button><button aria-pressed="false">Памятка</button></div><div class="binding"><div class="paper"><img id="page" alt=""></div>
+<article class="foreword" hidden aria-label="Введение">
+ <div class="note-face">
+  <div class="note-head"><img src="assets/logo.svg" alt="">Илья Доренский<span>Математика для ОГЭ</span></div>
+  <h3>От автора</h3>
+  <p>Я собрал в этом пособии все 25 типов заданий ОГЭ по математике. В каждом разделе есть теория, задачи для практики, разборы решений и памятка.</p>
+  <p>Начнём с геометрии. Как найти отрезок MC, если известны основания трапеции и длина диагонали?</p>
+  <div class="sample">
+   <div><h4>Задание 23 <span>·</span> Задача 11</h4>
+   <div class="construction">
+    <svg viewBox="0 0 190 139" role="img" aria-label="AB и DC параллельны. AB равно 14, DC равно 42. Диагонали пересекаются в точке M.">
+     <path class="tri top" d="M75 26H115L95 48.5Z"/>
+     <path class="tri bottom" d="M35 116H155L95 48.5Z"/>
+     <path class="legs" d="M75 26L35 116M115 26L155 116"/>
+     <path class="sides" d="M75 26H115L35 116H155Z"/>
+     <path class="segment" d="M95 48.5L155 116"/>
+     <circle cx="95" cy="48.5" r="2.55"/>
+     <g class="pt"><text x="60" y="28">A</text><text x="122" y="28">B</text><text x="72" y="54">M</text><text x="162" y="120">C</text><text x="17" y="120">D</text></g>
+     <text x="95" y="19" text-anchor="middle">14</text><text x="95" y="132" text-anchor="middle">42</text>
+    </svg>
+    <div><span>AB ∥ DC</span><span>AC = 52</span><strong>MC = ?</strong></div>
+   </div></div>
+   <div class="peek"><button type="button" aria-expanded="false" aria-controls="tipText">Подсказка<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button><span id="tipText" aria-live="polite">Треугольники ABM и CDM подобны. Сравните их основания.</span></div>
+  </div>
+  <div class="note-foot"><button type="button" data-go="1">К теории</button><button type="button" data-go="2">Решить задачу <svg aria-hidden="true"><use href="#arr"/></svg></button></div>
+ </div>
+ <div class="note-back" aria-hidden="true"></div>
+</article>
 <canvas class="leaf" hidden aria-hidden="true"></canvas></div>
 <form class="answer" hidden><label>MC = <input inputmode="decimal" aria-label="Длина MC" autocomplete="off" maxlength="10" required></label><button>Проверить</button><output aria-live="polite"></output></form><div class="controls"><button id="prev" aria-label="Предыдущая страница"><svg><use href="#arr"/></svg></button><span aria-live="polite"></span><button id="next" aria-label="Следующая страница"><svg><use href="#arr"/></svg></button><button id="zoom" aria-label="Увеличить страницу" aria-pressed="false">+</button></div></dialog>
 <dialog id="zoomReview" aria-label="Скриншот отзыва"><button class="close" aria-label="Закрыть отзыв">×</button><img alt=""><details><summary>Читать отзыв текстом</summary><p dir="auto"></p></details></dialog>
@@ -146,7 +221,7 @@
 <span class="profile-head"><img src="assets/logo.svg" alt="">Репетитор онлайн</span>
 <strong>Илья<br><em>Доренский</em></strong>
 <span class="paragraph">Больше пяти лет я преподаю математику и физику. Готовлю к ОГЭ и ЕГЭ и помогаю разобраться в школьной программе.</span>
-<span class="shelf"><img src="assets/p1.webp" alt="Математика на ОГЭ"><span>Для своих учеников я собрал в одном пособии все 25 типов заданий ОГЭ по математике.</span></span>
+<span class="shelf"><img src="assets/oge-cover.webp" alt="Математика для ОГЭ"><span>На занятиях мы работаем с моим пособием «Математика для ОГЭ».</span></span>
 <span class="nextFilm">К видеоразборам <svg><use href="#arr"/></svg></span>
 </span></span></button>
 </dialog>
