@@ -151,24 +151,25 @@ $('.proof').onkeydown=e=>{
 };
 selectProof(0);
 
-// Ilya at 60 fps. The same 3D rig, camera, costume and phone are used for frame zero and both movements.
+// Frame-by-frame introduction. The homepage, profile and physics film share one click path.
 const show=$('#show'),persona=$('.persona'),actor=$('.actor'),smart=$('.smart'),veil=$('.veil'),
  foot=$('.foot'),leftFoot=foot.firstElementChild,rightFoot=foot.lastElementChild,profile=$('.profile'),target=$('.film.phone'),device=$('.device'),
- portrait=$('.portrait'),still=$('.mascot'),seat=$('.seat');
+ portrait=$('.portrait'),still=$('.original'),stack=$('.stack');
 const W=()=>show.clientWidth,H=()=>show.clientHeight,clamp=x=>Math.min(1,Math.max(0,x)),mix=(a,b,t)=>a+(b-a)*t,
  smooth=t=>t*t*(3-2*t),curve=t=>t<.5?4*t*t*t:1-4*(1-t)**3;
 const segment=(t,a,b)=>clamp((t-a)/(b-a)),ease=(t,a,b)=>smooth(segment(t,a,b));
-let raf,state='idle',home,run=0,movie=null,watcher=null;
+let raf,state='idle',home,run=0,sceneReady=false;
 function blend(a,b,t){return a.map((v,i)=>mix(v,b[i],t))}
 function animate(ms,fn,done){
   cancelAnimationFrame(raf);
-  const start=performance.now();
+  let start,elapsed=0;
   function frame(now){
-    const t=clamp((now-start)/ms);
+    if(start!=null)elapsed+=Math.min(now-start,55);
+    start=now;const t=clamp(elapsed/ms);
     fn(t);
     if(t<1)raf=requestAnimationFrame(frame);else done()
   }
-  frame(start)
+  raf=requestAnimationFrame(frame)
 }
 function place(x,y,w,h,angle=0,tilt=0){
   const sw=smart.offsetWidth,sh=smart.offsetHeight;
@@ -177,292 +178,282 @@ function place(x,y,w,h,angle=0,tilt=0){
 function zoomPos(){return [W()/2,H()/2,smart.offsetWidth,smart.offsetHeight]}
 function scrollAt(y){window.scrollTo({top:y,behavior:'instant'})}
 
-// Decoder choice is based on actual transparent pixels, not just VP9 support.
-function media(src){
- const v=document.createElement('video');
- v.muted=v.defaultMuted=v.playsInline=v.disablePictureInPicture=true;
- v.disableRemotePlayback=true;v.preload='auto';v.tabIndex=-1;
- const loaded=new Promise(resolve=>{
-   v.onloadeddata=()=>resolve(true);v.onerror=()=>resolve(false);
- });
- v.src='assets/'+src;v.load();
- return {v,loaded}
-}
-function transparent(v){
- try{
-   const c=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
-   c.drawImage(v,0,0,64,122);
-   return c.getImageData(1,1,1,1).data[3]<5&&c.getImageData(24,56,1,1).data[3]>230
- }catch{return location.protocol==='file:'}
-}
-// For browsers that decode WebM as opaque, use the same frames in H.264 with a separate matte.
-// The two halves are sampled in the same pass, so a dropped frame cannot offset the alpha channel.
-function matteRenderer(v){
- const canvas=document.createElement('canvas');
- canvas.width=v.videoWidth/2;canvas.height=v.videoHeight;
- const gl=canvas.getContext('webgl',{alpha:true,antialias:false,preserveDrawingBuffer:true,depth:false});
- if(gl){
-  const program=gl.createProgram();
-  function attach(type,source){
-   const shader=gl.createShader(type);gl.shaderSource(shader,source);gl.compileShader(shader);
-   gl.attachShader(program,shader)
-  }
-  attach(gl.VERTEX_SHADER,'attribute vec2 pos; varying vec2 uv; void main(){ uv=vec2(.25+.25*pos.x,.5-.5*pos.y);gl_Position=vec4(pos,0.,1.); }');
-  attach(gl.FRAGMENT_SHADER,'precision highp float; varying vec2 uv; uniform sampler2D tex; void main(){vec3 rgb=texture2D(tex,uv).rgb;float a=texture2D(tex,uv+vec2(.5,0.)).r;gl_FragColor=vec4(rgb*a,a);}');
-  gl.linkProgram(program);
-  if(gl.getProgramParameter(program,gl.LINK_STATUS)){
-   gl.useProgram(program);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
-   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
-   const p=gl.getAttribLocation(program,'pos');gl.enableVertexAttribArray(p);gl.vertexAttribPointer(p,2,gl.FLOAT,false,0,0);
-   gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
-   for(const param of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,param,gl.CLAMP_TO_EDGE);
-   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
-   return {canvas,paint(){
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,v);
-    gl.drawArrays(gl.TRIANGLES,0,3)
-   }}
-  }
+// Sprite registration: crop, optical centre, crown, sole, then screen centre, width, height, rotation.
+// The cells in the drawings have different margins. The coordinates refer to the unscaled originals.
+const frames={
+ sit:[
+  [135,12,234,497,95.5,3,494,176,93.5,39,69,0],
+  [647,12,231,497,95.5,3,494,176,93,39,70,0],
+  [1159,12,230,497,95.5,3,494,176,93,39,70,0],
+  [135,524,234,496,96,3,493,176,93.5,39,69,0],
+  [647,524,239,496,95,3,493,176,93,39,70,0],
+  [1159,524,242,496,95,3,493,176,93.5,39,69,0]
+ ],
+ rise:[
+  [127,13,177,325,75.5,3,322,129.5,70.5,26,45,0],
+  [463,15,183,323,93,3,320,145.5,72.5,26,45,0],
+  [826,18,193,320,104.5,3,317,166,75,27,48,0],
+  [1211,18,193,320,96.5,3,317,166,74.5,27,47,0],
+  [101,351,189,318,88,3,315,162.5,77,26,46,0],
+  [463,350,192,319,83,3,316,165.5,73,26,46,0],
+  [824,346,193,323,84,3,320,167,73,27,46,0],
+  [1216,339,182,330,72.5,2,327,156,69.5,27,47,0],
+  [109,681,172,341,78,3,338,146.5,72,26,44,0],
+  [474,680,163,342,81.5,3,339,137,70,25,44,0],
+  [845,675,151,347,77,3,344,126.5,71.5,26,43,0],
+  [1226,673,141,349,70.5,3,346,116,70,25,42,0]
+ ],
+ stride:[
+  [137,9,120,325,58,3,322,99,60,21,36,0],
+  [519,9,122,325,60,3,322,101,59.5,21,35,0],
+  [903,9,122,325,60,3,322,101,59.5,21,35,0],
+  [1287,9,122,325,60.5,3,322,101,59.5,21,35,0],
+  [136,350,121,323,59,3,320,100,58.5,21,35,0],
+  [518,350,122,325,61,3,322,102,58.5,21,35,0],
+  [901,350,124,325,63,3,322,103,59.5,21,35,0],
+  [1281,350,128,325,67,3,322,107.5,59.5,22,35,0],
+  [126,691,131,324,70,3,321,110,60.5,21,35,0],
+  [520,691,121,323,60,3,320,100,60.5,21,35,0],
+  [903,691,122,324,61,3,321,101.5,60.5,22,35,0],
+  [1289,691,120,324,59,3,321,99.5,60.5,22,35,0]
+ ],
+ present:[
+  [132,6,121,328,60.75,3,325,102,59.5,19,33,0],
+  [514,7,123,327,62.5,3,324,103,67,21,36,0],
+  [896,8,128,326,64,3,323,105,71.5,23,41,0],
+  [1276,8,134,326,68.25,3,323,110,79.5,25,45,0],
+  [124,349,136,326,69.25,3,323,110,80,27,48,0],
+  [507,349,142,326,70,3,323,111.5,83.5,32,57,0],
+  [889,349,146,326,72.25,3,323,113.5,85.5,34,61,0],
+  [1272,350,148,325,73.25,3,322,115,85,35,64,0],
+  [121,691,150,325,72.5,3,322,113.5,88.5,38,69,0],
+  [504,691,153,325,73.5,3,322,111.5,87,44,80,0],
+  [887,691,161,325,74.5,3,322,113.5,87,50,92,0],
+  [1269,691,177,325,77.5,3,322,117.5,88,62,114,0]
+ ],
+ catch:[
+  [132,10,127,324,63.25,3,321,105,66.5,23,39,0],
+  [513,13,130,321,65.5,3,318,108,74,23,40,0],
+  [891,14,137,320,71,3,317,113.5,79,24,40,0],
+  [1266,14,147,320,80.25,3,317,124,87,25,42,-1],
+  [114,354,148,320,80.75,3,317,124,87,25,42,-2],
+  [497,354,151,321,81.5,3,318,125.75,95,25,44,-3.5],
+  [880,354,154,321,82.5,3,318,127,109,25,44,-5.7],
+  [1264,356,156,319,82.75,3,316,129.5,124.5,25,43,9],
+  [114,697,163,319,80.75,3,316],
+  [501,699,162,317,77.75,3,314],
+  [885,702,165,314,77.75,3,311],
+  [1273,705,162,311,73.75,3,308]
+ ]
+};
+const ctx=actor.getContext('2d',{alpha:true});
+const sheets=new Map(),bookArt=$('.volume img');
+let lastDrawing,layout,backdrop;
+function prepare(name){
+ if(!sheets.has(name)){
+  const img=new Image();
+  img.decoding='async';img.src='assets/ilya-'+name+'.webp';
+  const p=img.decode().then(()=>img,()=>{sheets.delete(name);return null});
+  sheets.set(name,{img,p})
  }
- const out=document.createElement('canvas'),read=document.createElement('canvas');
- const w=out.width=Math.min(396,canvas.width,Math.max(284,Math.ceil(innerHeight*.48))),h=out.height=Math.round(w*1.9);
- read.width=w*2;read.height=h;
- const ctx=read.getContext('2d',{willReadFrequently:true}),dest=out.getContext('2d');
- return {canvas:out,paint(){
-  ctx.drawImage(v,0,0,w*2,h);
-  const a=ctx.getImageData(0,0,w*2,h),data=a.data;
-  for(let y=0;y<h;y++)for(let i=y*w*8,j=i+w*4;i<j;i+=4)data[i+3]=data[i+w*4];
-  dest.putImageData(a,0,0,0,0,w,h)
- }}
+ return sheets.get(name).p
 }
-let approach,back;
-async function clipFor(name,matteOnly=false){
- if(!matteOnly&&document.createElement('video').canPlayType('video/webm; codecs="vp9"')){
-   const clip=media(name+'.webm');
-   if(await clip.loaded&&transparent(clip.v))return {v:clip.v,node:clip.v};
- }
- const packed=media(name+'-matte.mp4');
- if(!await packed.loaded)return null;
- const {canvas,paint}=matteRenderer(packed.v);
- return {v:packed.v,node:canvas,paint}
+function prime(){
+ if(!reduced.matches)for(const name of Object.keys(frames))prepare(name)
 }
-function prepare(){
- if(!approach){
-  const apple=/Apple/.test(navigator.vendor)&&/Mobile|Safari/.test(navigator.userAgent)&&!/Chrome\//.test(navigator.userAgent);
-  approach=clipFor('stand27',apple).catch(()=>null)
- }
- return approach
+if(!navigator.connection?.saveData&&!reduced.matches){
+ if(document.readyState==='complete')prime();
+ else window.addEventListener('load',prime,{once:true})
 }
-function prepareBack(clip){
- if(!back)back=clipFor('back27',!!clip.paint).catch(()=>null);
- return back
-}
+persona.addEventListener('pointerenter',prime);
+persona.addEventListener('focus',prime);
+const readyIn=(p,ms)=>new Promise(resolve=>{
+ const timer=setTimeout(()=>resolve(false),ms);
+ p.then(x=>{clearTimeout(timer);resolve(x)},()=>{clearTimeout(timer);resolve(false)})
+});
 
-function timed(p,ms){
- return new Promise(resolve=>{
-  const id=setTimeout(()=>resolve(null),ms);
-  p.then(x=>{clearTimeout(id);resolve(x)},()=>{clearTimeout(id);resolve(null)})
- })
-}
-function seek(v,t){
- if(Math.abs(v.currentTime-t)<.008&&!v.seeking)return Promise.resolve(true);
- return new Promise(resolve=>{
-  v.addEventListener('seeked',()=>resolve(true),{once:true});
-  v.currentTime=t
- })
-}
-if(!reduced.matches&&!navigator.connection?.saveData){
- if(document.readyState==='complete')prepare();else window.addEventListener('load',prepare,{once:true})
-}
-persona.addEventListener('pointerenter',()=>{if(!reduced.matches)prepare()});
-function unwatch(){
- if(watcher)watcher();
- watcher=null
-}
-// Synchronize camera and release with decoded frames, even if a device drops frames or buffers.
-function roll(clip,offset,last,tick,done,fail){
- unwatch();
- const v=clip.v,id=run;
- let cb,watchdog,previous=-1,stopped=false;
- const native=!!v.requestVideoFrameCallback;
- function finish(ok){
-  if(stopped||id!==run)return;
-  unwatch();
-  if(ok)done();else fail()
+// The handset is part of each drawing. The artwork sits inside its glass and leaves a rim for the fingers.
+function jacket(px,py,w,h,deg){
+ ctx.save();
+ ctx.translate(px,py);ctx.rotate(deg*Math.PI/180);
+ const a=Math.min(w*.86,h*.46),b=h*.918;
+ ctx.beginPath();
+ if(ctx.roundRect)ctx.roundRect(-a/2,-b/2,a,b,a*.127);else ctx.rect(-a/2,-b/2,a,b);
+ ctx.clip();
+ ctx.fillStyle='#061d17';ctx.fillRect(-a,-b,a*2,b*2);
+ if(bookArt.naturalWidth){
+  const high=a*bookArt.naturalHeight/bookArt.naturalWidth;
+  ctx.drawImage(bookArt,-a/2,-high/2,a,high)
  }
- function pump(now,info){
-   if(stopped||id!==run)return;
-   const f=Math.min(last,Math.round((info?info.mediaTime:v.currentTime)*60)+offset);
-   if(f!==previous){
-     previous=f;
-     try{if(clip.paint)clip.paint();tick(f)}catch{return finish(false)}
-     clearTimeout(watchdog);watchdog=setTimeout(()=>finish(false),4000)
-   }
-   if(f>=last||v.ended)return finish(true);
-   cb=native?v.requestVideoFrameCallback(pump):requestAnimationFrame(pump)
+ const shade=ctx.createLinearGradient(-a*.57,-b*.28,a*.54,b*.39);
+ shade.addColorStop(0,'#defafa31');shade.addColorStop(.4,'#bafff407');
+ shade.addColorStop(.43,'#efffff16');shade.addColorStop(.61,'#defafa00');shade.addColorStop(1,'#001d1a42');
+ ctx.fillStyle=shade;ctx.fillRect(-a,-b,a*2,b*2);
+ ctx.fillStyle='#030907';ctx.beginPath();
+ if(ctx.roundRect)ctx.roundRect(-a*.14,-b*.48,a*.28,a*.075,a*.04);else ctx.rect(-a*.14,-b*.48,a*.28,a*.075);
+ ctx.fill();
+ ctx.fillStyle='#d2e8e4';ctx.fillRect(-a*.13,b*.463,a*.26,b*.009);
+ ctx.restore()
+}
+// One exposure at a time. No animated body meshes and no blending of limbs between drawings.
+function draw(name,n){
+ const key=name+n;
+ const [x,y,w,h,axis,top,sole,u,v,a,b,angle]=frames[name][n];
+ const scale=536/(sole-top);
+ if(lastDrawing!==key){
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,actor.width,actor.height);
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.setTransform(scale*2,0,0,scale*2,444-axis*scale*2,1136-sole*scale*2);
+  ctx.drawImage(sheets.get(name).img,x,y,w,h,0,0,w,h);
+  if(a)jacket(u,v,a,b,angle);
+  lastDrawing=key;actor.dataset.frame=key
  }
- v.onended=()=>finish(true);v.onerror=()=>finish(false);
- watcher=()=>{
-   stopped=true;clearTimeout(watchdog);v.onended=v.onerror=null;v.pause();
-   if(native)v.cancelVideoFrameCallback(cb);else cancelAnimationFrame(cb)
- };
- watchdog=setTimeout(()=>finish(false),4000);
- cb=native?v.requestVideoFrameCallback(pump):requestAnimationFrame(pump);
- v.play().catch(()=>finish(false))
+ return a?[(u-axis)*scale,(v-sole)*scale,a*scale,b*scale,angle]:null
 }
-
-// World coordinates in the 736×1376 render. The books stay on the page.
-// Use the soles as vertical reference while the hips rise. Dolly only as he walks.
-let rig;
-function frameRig(){
- const r=portrait.getBoundingClientRect(),k=r.width/523;
- const base=r.top+774*k;
- const top=Math.min(H()*.24,Math.max(12,$('header').getBoundingClientRect().bottom+10));
- const bottom=Math.min(H()-17,Math.max($('.hero').getBoundingClientRect().bottom-7,top+H()*.765));
- const standing=Math.min(k,(bottom-top)/1054,(W()-28)/600);
- const forward=Math.min(k*1.14,(bottom-top)/1131,(W()-30)/600);
- const heel=Math.min(bottom-39*standing,Math.max(top+1014*standing,base));
- const finalHeel=Math.max(1014*forward+top,Math.min(heel+H()*.018,bottom-116*forward));
- const cx=r.x+254*k;
- const center=W()<681?W()/2:Math.min(W()*.71,cx);
- const ahead=Math.max(28+258*forward,Math.min(W()-270*forward,center));
- rig={k,base,standing,forward,heel,cx,ahead,finalHeel}
+function measure(){
+ const r=portrait.getBoundingClientRect(),width=W(),height=H();
+ const narrow=width<681,top=Math.max(16,Math.min(height*.14,$('header').getBoundingClientRect().bottom+4));
+ const base=r.bottom-r.height*.012;
+ const seated=r.height*.984,origin=r.left+r.width*.383;
+ const limit=Math.min(height-top-28,width*1.14);
+ const stand=Math.min(limit*.87,seated*1.23);
+ const full=Math.min(limit*.973,seated*1.52);
+ const planted=Math.min(height-26,Math.max(stand+top,base+seated*.04));
+ const floor=Math.min(height-18,Math.max(top+full+5,planted+.055*height));
+ const targetX=narrow?width*.5:Math.min(width*.675,origin);
+ const start=Math.min(width-stand*.28,Math.max(stand*.23,origin+seated*.096));
+ layout={r,seated,base,origin,stand,full,planted,floor,start,targetX,width,height};
+ backdrop=zoomPos()
 }
-function camera(f){
- const {k,base,standing,forward,heel,cx,ahead,finalHeel}=rig;
- const up=ease(f,21,81),walk=ease(f,76,191)-ease(f,287,374);
- const scale=mix(mix(k,standing,up),forward,walk);
- const x=mix(cx,ahead,walk);
- const y=mix(mix(base,heel,up),finalHeel,walk);
- return [x-320*scale,y-1074*scale,scale]
+function shadow(el,x,y,s,opacity){
+ el.style.transform='translate3d('+(x-82*s)+'px,'+(y-22*s)+'px,0) scale('+s+')';
+ el.style.opacity=opacity
 }
-
-function body(f,z=0){
- const [x,y,k]=camera(f);
- const a=ease(f,19,57);
- actor.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+k+')';
- // A contact shadow for each planted sole, independent of the other foot's swing.
- const step=(a,b)=>ease(f,a,b);
- const lift=(a,b)=>Math.sin(Math.PI*step(a,b));
- const left=step(82,119),right=step(117,154),settle=step(152,184);
- const firstBack=step(291,328),lastBack=step(326,366);
- function contact(el,dx,dy,height){
-  el.style.transform='translate3d('+(x+(dx-82)*k)+'px,'+(y+(dy-22)*k)+'px,0) scale('+k+')';
-  el.style.opacity=(1-z)*(1-.84*height)*a;
- }
- contact(leftFoot,241-19*left-22*settle+14*firstBack,1051+54*left+53*settle-50*firstBack,lift(82,119)+lift(152,184)+lift(291,328));
- contact(rightFoot,379-19*right+13*lastBack,1063+106*right-92*lastBack,lift(117,154)+lift(326,366));
- seat.style.opacity=1-a;
- actor.style.opacity=1-z
+// Continuous movement of the camera and shadows, independently timed drawings for the action.
+function expose(name,n,cx,y,h,on=1,step=0){
+ const k=h/536,p=draw(name,n);
+ const box=[cx-222*k,y-568*k,k];
+ actor.style.transform='translate3d('+box[0]+'px,'+box[1]+'px,0) scale('+k+')';
+ actor.style.opacity=on;
+ const stride=Math.sin(2*Math.PI*step),spread=h*(.093-.034*stride*stride);
+ shadow(leftFoot,cx-spread,y,k*.66,on*(1-.74*Math.max(0,-stride)));
+ shadow(rightFoot,cx+spread,y,k*.66,on*(1-.74*Math.max(0,stride)));
+ if(!p)return null;
+ return {hand:[cx+p[0]*k,y+p[1]*k,p[2]*k,p[3]*k],angle:p[4],box}
 }
-
-function grip(f){
- // Projected centers, widths and angle from the phone's own geometry.
- const [x,y,k]=camera(f);
- const [cx,cy,w]=f<300?[408.49,464.87,76.37]:[572.25,530.38,65.65];
- return [x+(cx-48)*k,y+(cy-160)*k,w*k,w*1.94*k]
+function switchToArt(){
+ still.style.opacity=0;
+ stack.style.opacity=1;
+ actor.style.opacity=1;foot.style.opacity=1
 }
-function handoff(f,t){
- const a=grip(f),b=zoomPos(),p=smooth(t),g=blend(a,b,p);
- // Keep the casing portrait until it fills most of the view, even on a short landscape screen.
- if(b[3]/b[2]<1.5)g[2]=mix(g[3]/1.94,b[2],ease(p,.36,1));
- const q=ease(t,.47,1),move=1-(1-q)**2;
- const [x,y,k]=camera(f),push=1+.64*p;
- body(f,ease(t,.13,.68));
- actor.style.transform='translate3d('+(g[0]+(x-a[0])*push)+'px,'+(g[1]+(y-a[1])*push)+'px,0) scale('+k*push+')';
- smart.style.opacity=ease(t,0,.105);place(...g);
- profile.style.opacity=ease(t,.47,.68);
- profile.style.transform='translateY('+((1-move)*100)+'%)';
- veil.style.opacity=p
+function approach(ms){
+ const {origin,seated,base,planted,floor,stand,full,start,targetX}=layout;
+ const rise=ease(ms,566,1350),turn=ease(ms,310,795),walk=segment(ms,1320,2260),
+       stride=smooth(walk),roll=Math.sin(2*Math.PI*walk),reach=ease(ms,2220,3020);
+ const lean=ease(ms,365,780)*(1-ease(ms,815,1340));
+ const cx=mix(mix(origin,start,turn),targetX,stride)+seated*.075*lean
+           -stand*.018*roll+full*.012*reach;
+ const h=mix(mix(seated,stand,rise),full,stride)-seated*.035*lean+full*.019*reach;
+ const floorY=mix(mix(base,planted,rise),floor,stride)-stand*.011*roll*roll;
+ veil.style.opacity=.66*ease(ms,100,1840);
+ foot.style.opacity=ease(ms,715,1320);
+ // At 13–16 drawings per second the hands and feet remain legible on smaller screens.
+ if(ms<374)return expose('sit',Math.min(5,Math.floor(ms/62)),cx,floorY,h);
+ if(ms<1320)return expose('rise',Math.floor(12*(ms-374)/946),cx,floorY,h);
+ if(ms<2260)return expose('stride',Math.min(11,Math.floor(12*walk)),cx,floorY,h,1,walk);
+ return expose('present',Math.min(11,Math.floor((ms-2260)/70)),cx,floorY,h)
+}
+function handoff(grasp,z){
+ const {hand,box:[x,y,k]}=grasp;
+ const g=blend(hand,backdrop,smooth(z));
+ if(backdrop[3]/backdrop[2]<1.5)g[2]=mix(g[3]/1.94,backdrop[2],ease(z,.4,1));
+ const grow=1+.56*ease(z,0,.72);
+ const alpha=1-ease(z,.17,.59);
+ actor.style.transform='translate3d('+(g[0]+(x-hand[0])*grow)+'px,'+(g[1]+(y-hand[1])*grow)+'px,0) scale('+k*grow+')';
+ actor.style.opacity=alpha;foot.style.opacity=alpha;
+ smart.style.opacity=ease(z,.008,.088);
+ veil.style.opacity=.66+.34*ease(z,.1,.79);
+ place(...g);
+ const p=ease(z,.42,.975);
+ profile.style.opacity=ease(z,.42,.65);
+ profile.style.transform='translateY('+100*(1-p)**2+'%)'
 }
 function reset(){
- ++run;cancelAnimationFrame(raf);unwatch();
- if(movie)movie.v.pause();
- for(const source of [approach,back])source?.then(clip=>{if(clip&&clip.v.paused&&clip.v.currentTime>.001)clip.v.currentTime=0})
- actor.replaceChildren();movie=null;
- state='idle';show.className='';document.body.classList.remove('crash','performing');runDiagrams();
+ ++run;cancelAnimationFrame(raf);
+ state='idle';show.className='';document.body.classList.remove('crash','performing');
  smart.className='smart';profile.style.transform='';
  for(const el of [veil,actor,foot,smart,profile]){el.style.opacity=0;el.style.translate=''}
- seat.style.opacity=still.style.opacity='';
+ still.style.opacity=stack.style.opacity='';lastDrawing=null;delete actor.dataset.frame;
  show.querySelectorAll('.shard').forEach(el=>el.remove());
+ runDiagrams()
 }
 function leave(){
- const finished=state==='done';
- show.close();reset();
+ const finished=state==='done';show.close();reset();
  (finished?target:persona).focus({preventScroll:true})
 }
 function ready(){
  state='profile';profile.style.transform='';show.className='ready';smart.style.opacity=profile.style.opacity=1;
- actor.style.opacity=foot.style.opacity=0;veil.style.opacity=1;place(...zoomPos());
- smart.focus({preventScroll:true})
+ actor.style.opacity=foot.style.opacity=0;veil.style.opacity=1;
+ place(...zoomPos());smart.focus({preventScroll:true})
 }
 function cutToFilm(){
  state='done';leave();
  target.scrollIntoView({block:'center',behavior:'instant'})
 }
-function mount(clip){
- foot.style.opacity=1;movie=clip;
- actor.replaceChildren(clip.node);
- if(clip.paint)clip.paint()
-}
 persona.onclick=async()=>{
  if(state!=='idle')return;
  reset();target.classList.remove('broken');state='entrance';
  document.body.classList.add('performing');cancelAnimationFrame(motionID);
- show.showModal();home=scrollY;frameRig();
+ show.showModal();home=scrollY;measure();sceneReady=false;
  if(reduced.matches){ready();return}
  const id=run;
- const first=await timed(prepare(),3900);
+ prime();
+ const loaded=await readyIn(Promise.all(['sit','rise','stride','present'].map(prepare)),3500);
  if(id!==run)return;
- if(!first){approach=null;ready();return}
- if(!await timed(seek(first.v,0),1200)){if(id===run)ready();return}
- if(id!==run)return;
- try{mount(first)}catch{movie=null;ready();return}
- body(0);
- // Paint the dialog and its compositing layers while the matching poster is still visible.
- actor.style.opacity=0;
- await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
- if(id!==run)return;
- roll(first,0,249,f=>{
-  body(f);
-  // Don't compete with the weight shift and first step for the video decoder.
-  if(f>=118&&!back)prepareBack(first);
-  if(still.style.opacity!=="0"){
-   if(f>0){actor.style.opacity=1;still.style.opacity=0}else actor.style.opacity=0
-  }
- },()=>{
-  still.style.opacity=0;
-  state='offer';animate(1190,t=>handoff(249,t),ready)
- },()=>{movie=null;still.style.opacity=1;seat.style.opacity=1;ready()})
+ if(!loaded||!loaded.every(Boolean)||!ctx){ready();return}
+ measure();sceneReady=true;
+ let grasp=approach(0);
+ switchToArt();
+ animate(3080,t=>{grasp=approach(t*3080)},()=>{
+   state='offer';animate(1060,t=>handoff(grasp,t),ready)
+ })
 };
 show.oncancel=e=>{e.preventDefault();leave()};
 show.querySelector('.close').onclick=e=>{e.stopPropagation();leave()};
 show.onclick=()=>{if(state==='profile')depart()};
 async function depart(){
  state='return';show.className='moving';$('.videos .wrap').classList.remove('away');
- if(reduced.matches||!movie){cutToFilm();return}
- const id=run,second=await timed(prepareBack(movie),2600);
+ if(reduced.matches||!sceneReady){cutToFilm();return}
+ const id=run,loaded=await readyIn(prepare('catch'),1600);
  if(id!==run)return;
- if(!second){back=null;cutToFilm();return}
- if(!await timed(seek(second.v,0),1800)){if(id===run)cutToFilm();return}
- if(id!==run)return;
- try{mount(second)}catch{cutToFilm();return}
- frameRig();
- animate(920,t=>handoff(250,1-t),()=>{
+ if(!loaded){cutToFilm();return}
+ measure();
+ const grasp=approach(3080);
+ handoff(grasp,1);
+ animate(870,t=>handoff(grasp,1-t),()=>{
    state='retreat';smart.style.opacity=profile.style.opacity=0;
-   function release(){
-    if(state==='retreat')fall(grip(395))
-   }
-   roll(second,250,427,f=>{
-    body(f);
-    if(f>=395)release()
-   },release,()=>{if(state==='retreat')cutToFilm()})
+   let dropped;
+   animate(1850,t=>{
+    const ms=t*1850,{targetX,full,floor,start,planted,stand}=layout;
+    const back=segment(ms,560,1340),s=smooth(back);
+    const bob=Math.sin(back*2*Math.PI);
+    const cx=mix(targetX,start,s)+full*.012*(1-ease(ms,0,590))+stand*.018*bob;
+    const h=mix(full,stand,s)+full*.019*(1-ease(ms,0,590));
+    const base=mix(floor,planted,s)-stand*.01*bob*bob;
+    if(ms<560)expose('present',11-Math.floor(ms*12/560),cx,base,h);
+    else if(ms<1340)expose('stride',11-Math.floor(12*back),cx,base,h,1,1-back);
+    else{
+     const p=segment(ms,1340,1850);
+     dropped=expose('catch',Math.min(7,Math.floor(8*p)),cx+stand*p*.012,base,h*(1-.022*p))
+    }
+   },()=>fall(dropped))
  })
 }
 window.addEventListener('resize',()=>{
  if(!show.open||state==='fall'||state==='impact')return;
- frameRig();
- if(state==='profile')place(...zoomPos())
+ measure();if(state==='profile')place(...backdrop)
 });
+
 
 function crack(){
   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
@@ -502,30 +493,34 @@ function impact(end){
     place(x,y-w*.15*bounce,w,h,21+9*bounce)
   },()=>{state='done';leave()})
 }
-function fall(start){
+
+function fall({hand,angle}){
  state='fall';document.body.classList.add('crash');smart.classList.add('falling');
  const box=target.getBoundingClientRect();
  const to=Math.max(0,Math.min(document.documentElement.scrollHeight-H(),home+box.top+box.height/2-H()*.57));
  const w=device.offsetWidth,h=device.offsetHeight;
- const [px,py]=start,k=camera(395)[2];
+ const [px,py]=hand,{start,stand,planted}=layout;
  smart.style.opacity=1;
  let end;
- animate(1240,t=>{
-    const progress=ease(t,.165,.94);
+ animate(1190,t=>{
+    const progress=ease(t,.195,.945);
     scrollAt(mix(home,to,progress));
     const r=device.getBoundingClientRect();
     end=[r.x+r.width/2,r.y+r.height/2-(to-scrollY),w,h];
+    const catchUp=ease(t,0,.395);
+    expose('catch',8+Math.min(3,Math.floor(t*13)),start+stand*(.012+.023*catchUp),planted,stand*(.978-.047*catchUp));
     actor.style.translate=foot.style.translate='0 '+(home-scrollY)+'px';
-    const turn=t*t*(2-t),reach=t*(1-t),magnify=ease(t,.15,.98);
-    const spin=9.83+24.57*t+346.6*turn;
-    const d=mix(start[2],w,magnify),e=mix(start[3],h,magnify);
+    veil.style.opacity=.66*(1-ease(t,0,.5));
+    const turn=t*t*(2-t),reach=t*(1-t),magnify=ease(t,.14,.95);
+    const spin=angle+52*t+(381-angle-52)*turn;
+    const d=mix(hand[2],w,magnify),e=mix(hand[3],h,magnify);
     const edge=(Math.abs(Math.cos(spin*Math.PI/180))*d+Math.abs(Math.sin(spin*Math.PI/180))*e)*.5;
-    const x=mix(px,end[0],turn)+101*k*reach;
-    // The camera catches up as the phone accelerates. Start at the hand's release velocity.
-    const y=mix(py,end[1],t*t)+355*k*reach+H()*.10*Math.sin(t*Math.PI)**2*(1-t);
+    const x=mix(px,end[0],turn)+stand*.148*reach;
+    const y=mix(py,end[1],t*t)+stand*.41*reach+H()*.10*Math.sin(t*Math.PI)**2*(1-t);
     place(Math.max(edge+4,Math.min(x,W()-edge-4)),y,d,e,spin,Math.sin(t*6.28)*29)
  },()=>impact(end))
 }
+
 
 const pages=[[867,'Теория'],[891,'Практика'],[910,'Разбор'],[920,'Памятка']];
 const sheet=n=>'assets/p'+n+'.webp';

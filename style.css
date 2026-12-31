@@ -491,14 +491,19 @@ body:has(dialog[open]) :is(.scene,.reviews,.lessons)::before{animation-play-stat
 #reader .spineShade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#15150755,#100a0312 45%,transparent);transform-origin:left}
 #reader.opening .binding{perspective:2800px}
 
-/* Seated poster and moving rig share the same camera and crop. */
-.portrait .stack,.portrait .mascot,.seat{position:absolute;display:block;max-width:none;pointer-events:none}
-.portrait .stack{bottom:0;left:0;width:100%;height:auto}
-.portrait .mascot{left:-12.6195%;top:-38.22%;width:122.37%;height:auto}
-.seat{width:53%;height:10%;left:12%;top:56.2%;background:radial-gradient(ellipse closest-side,#0923189e 7%,#0b241781 45%,transparent);transform:rotate(4deg)}
-#show .actor{contain:strict;width:640px;height:1216px;transform-origin:0 0;opacity:0}
-.actor video,.actor canvas{display:block;position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:fill;aspect-ratio:auto;background:transparent;border-radius:0}
-.actor video::-webkit-media-controls{display:none!important}
+/* The original illustration and its glass inset stay together at all widths. */
+.portrait .original,.portrait .booklet,.portrait .stack{
+ position:absolute;display:block;max-width:none;pointer-events:none;left:0;width:100%
+}
+.portrait .original,.portrait .booklet{top:0;height:100%}
+.portrait .stack{bottom:0;height:47.2%}
+#show .actor{width:444px;height:600px;max-width:none;transform-origin:0 0;opacity:0}
+#show .veil{background:radial-gradient(ellipse at 58% 40%,#fafbfaf5 0%,#ecefedf2 63%,#dce1dff2 100%)}
+#show.ready .veil{opacity:1}
+#show .foot{transform-origin:0 0}
+#show:not(.ready) .smart{cursor:default}
+
+
 .smart{background:linear-gradient(124deg,#4a6257,#a5bdb4 19%,#42564e 32%,#14231e 58%,#7b9589 80%,#31473b);box-shadow:0 14px 43px #0f392738}
 .smart:before{content:"";position:absolute;inset:.66% 1.28%;border-radius:10.9% / 5.45%;background:#071010}
 .phone-cover{background-image:linear-gradient(117deg,#fff0 11%,#dbfffd17 20%,#fff0 25%,#e0fffa18 35%,transparent 60%),url(assets/p1.webp);background-size:cover,100% auto;box-shadow:inset 0 0 3cqw #00191335}
