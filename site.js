@@ -63,28 +63,51 @@ player.onclose=()=>{
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 // The same axes and objects stay in the page while the teacher walks.
 const solid=$('#solid'),trace=$('#tracer'),guide=$('#project'),wave=$('#harmonic'),tip=$('#waveTip');
+// A regular cube in parallel projection. Adjacent faces share one edge.
 const corners=Array.from({length:8},(_,n)=>[n&1?1:-1,n&2?1:-1,n&4?1:-1]);
 const faces=[[0,1,3,2],[4,6,7,5],[0,2,6,4],[1,5,7,3],[0,4,5,1],[2,3,7,6]];
-const panels=faces.map(()=>solid.appendChild(document.createElementNS('http://www.w3.org/2000/svg','path')));
+function cubePath(attr){
+ const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+ for(const [key,value] of Object.entries(attr))path.setAttribute(key,value);
+ return solid.appendChild(path)
+}
+const panes=faces.map(()=>cubePath({stroke:'none',fill:'#28a47d'}));
+const behind=cubePath({'stroke-dasharray':'3 5','stroke-width':'1.55',opacity:'.54',fill:'none'});
+const rim=cubePath({'stroke-width':'2.05',fill:'none'});
+const edges=[];
+for(let i=0;i<8;i++)for(const bit of [1,2,4]){
+ if(i&bit)continue;
+ const j=i|bit;
+ edges.push([i,j,faces.flatMap((f,k)=>f.includes(i)&&f.includes(j)?[k]:[])])
+}
+function drawCube(t){
+ // Rock about the isometric view. Keep the verticals upright throughout.
+ const yaw=Math.PI/4+.237*Math.sin(t*.52),pitch=Math.atan(1/Math.sqrt(2))+.067*Math.sin(t*.38);
+ const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+ const points=corners.map(([x,y,z])=>{
+  const u=x*cy-z*sy,w=x*sy+z*cy;
+  return [(u*34).toFixed(2)+','+((y*cp-w*sp)*34).toFixed(2),w*cp+y*sp]
+ });
+ const shown=faces.map((f,i)=>{
+  const depth=f.reduce((d,j)=>d+points[j][1],0)/4;
+  panes[i].setAttribute('d',depth>0?'M'+f.map(j=>points[j][0]).join('L')+'Z':'');
+  panes[i].setAttribute('fill-opacity',(.05+Math.max(0,depth)*[.11,.11,.21,.21,.04,.04][i]).toFixed(3));
+  return depth>0
+ });
+ let front='',back='';
+ for(const [i,j,[a,b]] of edges){
+  const line='M'+points[i][0]+'L'+points[j][0];
+  if(shown[a]||shown[b])front+=line;else back+=line
+ }
+ rim.setAttribute('d',front);behind.setAttribute('d',back)
+}
 let motionID,visible=true,lastTick=-100;
 function diagram(ms){
  if(!visible||document.hidden||document.querySelector('dialog[open]'))return;
  if(ms-lastTick>=32||reduced.matches){
  lastTick=ms;
- const t=ms/1000,a=.63+t*.36,b=.48+Math.sin(.57*t)*.21;
- const points=corners.map(([x,y,z])=>{
-   const X=x*Math.cos(a)-z*Math.sin(a),Z=z*Math.cos(a)+x*Math.sin(a);
-   const v=y*Math.cos(b)-Z*Math.sin(b),d=Z*Math.cos(b)+y*Math.sin(b);
-   const k=36/(1-.085*d);
-   return [X*k,v*k,d]
- });
- const sorted=faces.map(f=>[f,f.reduce((sum,i)=>sum+points[i][2],0)]).sort((a,b)=>a[1]-b[1]);
- sorted.forEach(([f,z],i)=>{
-  let p=panels[i];
-  p.setAttribute('d','M'+f.map(j=>points[j].slice(0,2).join(',')).join('L')+'Z');
-  p.setAttribute('stroke-dasharray',z<0?'3 5':'none');p.setAttribute('stroke-opacity',z<0?.42:.94);
-  p.setAttribute('fill',z<0?'none':'rgba(36,157,113,'+(.065+z*.032)+')');
- });
+ const t=ms/1000;
+ drawCube(t);
  const x=54*Math.sin(t*.92+.9),y=32-96*(x/55)**2;
  trace.setAttribute('cx',x);trace.setAttribute('cy',y);guide.setAttribute('d','M'+x+' 0V'+y+'H0');
  const sine=u=>-25*Math.sin(u*.066-t*1.12);
@@ -661,15 +684,35 @@ function chooseRate(){
  cursor.style.transform='translateY('+active.offsetTop+'px)';
  choices.classList.add('positioned')
 }
+const five=$('.five'),wasPrice=five.querySelector('del'),offer=five.querySelector('.offer-copy');
+const rubles=value=>String(value).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' ₽';
+five.onclick=()=>{if(count!==5){count=5;calculate()}};
+function offerFor(unit){
+ const gross=unit*count;
+ // One explicitly priced bundle, ordinary per-lesson rates for every other quantity.
+ const selected=count===5;
+ const discount=selected?Math.round(gross*7/100):0;
+ const saving='Скидка 7% · −'+rubles(discount);
+ const summary=selected?'5 занятий, скидка 7%, экономия '+rubles(discount)+', цена без скидки '+rubles(gross):'Выбрать 5 занятий со скидкой 7%';
+ five.setAttribute('aria-label',summary);
+ five.setAttribute('aria-disabled',String(selected));
+ wasPrice.hidden=!selected;
+ wasPrice.textContent=selected?rubles(gross):'';
+ offer.textContent=selected?saving:'5 занятий со скидкой 7%';
+ rates.classList.toggle('bundle',selected);
+ if(selected&&!reduced.matches&&five.animate)five.animate([{opacity:.65,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:420,easing:'ease-out'});
+ return rubles(gross-discount)
+}
+
 function calculate(){
  const item=choices.querySelector('input:checked');
  const noun=count%100>=11&&count%100<=14?'занятий':count%10===1?'занятие':[2,3,4].includes(count%10)?'занятия':'занятий';
- const total=String(count*Number(item.value)).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' ₽';
+ const total=offerFor(Number(item.value));
  const old=displayed;
  qty.textContent=count+' '+noun;
  minus.disabled=count===1;
  plus.disabled=count===99;
- money.querySelector('.sr').textContent=item.nextElementSibling.textContent+', '+qty.textContent+', всего '+total;
+ money.querySelector('.sr').textContent=item.nextElementSibling.textContent+', '+qty.textContent+(count===5?', скидка 7%':'')+', всего '+total;
  // Only compare with the target value. A quick second tap may catch two digits in the same slot.
  if(old===total&&digits.childElementCount)return;
  displayed=total;
@@ -696,19 +739,170 @@ if('ResizeObserver'in window){
  for(const label of choices.querySelectorAll('label'))watch.observe(label)
 }else window.addEventListener('resize',chooseRate);
 document.fonts.ready.then(chooseRate);
-all('.topic button').forEach(button=>{
- button.onclick=()=>{
-  const opening=button.getAttribute('aria-expanded')!=='true';
-  button.setAttribute('aria-expanded',String(opening));
-  const panel=document.getElementById(button.getAttribute('aria-controls'));
-  panel.inert=!opening;
-  if(opening&&!reduced.matches&&button.animate){
-    const part=button.querySelector('.pencil');
-    if(part)part.animate([{strokeDasharray:1,strokeDashoffset:1},{strokeDasharray:1,strokeDashoffset:0}],{duration:760,easing:'ease-out'})
+// Three independent small demonstrations. A closed panel never runs a timeline.
+function setupExperiments(){
+ const trial=$('#trial'),ray=$('#classroom'),beam=$('#notes');
+ const motion=new Map();
+ function stop(el){
+  const task=motion.get(el);
+  if(task){cancelAnimationFrame(task.id);motion.delete(el)}
+ }
+ function slide(el,ms,paint,finish=()=>{}){
+  stop(el);
+  if(reduced.matches||el.inert||document.hidden){paint(1);finish();return}
+  const task={id:null,complete(){stop(el);paint(1);finish()}};
+  motion.set(el,task);
+  let start;
+  function tick(now){
+   if(start==null)start=now;
+   const t=clamp((now-start)/ms);
+   paint(t);
+   if(t<1)task.id=requestAnimationFrame(tick);
+   else{motion.delete(el);finish()}
+  }
+  task.id=requestAnimationFrame(tick)
+ }
+ function settle(){for(const task of [...motion.values()])task.complete()}
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)settle()});
+ reduced.addEventListener?.('change',()=>{if(reduced.matches)settle()});
+ const parts=trial.querySelectorAll('.pieces path'),pair=$('.pair'),single=$('.single');
+ let progress=0,toSingle=false;
+ function rearrange(u){
+  progress=u;
+  // First slide two triangles to the corners, then the third along the hypotenuse.
+  // The fourth stays in place. All four are rigid, with the same area throughout.
+  const a=ease(u,.08,.5),b=ease(u,.5,.91);
+  parts[0].setAttribute('transform','translate('+(-54*a)+' 0)');
+  parts[1].setAttribute('transform','translate(0 '+(72*a)+')');
+  parts[2].setAttribute('transform','translate('+(72*b)+' '+(-54*b)+')');
+  pair.setAttribute('opacity',1-ease(u,0,.17));
+  single.setAttribute('opacity',ease(u,.83,1))
+ }
+ function shift(){
+  const initial=progress;
+  toSingle=!toSingle;
+  const end=Number(toSingle);
+  slide(trial,Math.max(470,1660*Math.abs(end-initial)),t=>rearrange(mix(initial,end,t)),()=>{
+   $('.rearranged').textContent=toSingle?'Остался один квадрат. Его площадь равна 25.':'Остались два квадрата площадью 9 и 16. Вместе это 25.'
+  })
+ }
+ $('.rebuild').onclick=shift;
+ const angle=$('.angle'),inRay=$('.in-ray'),outRay=$('.out-ray');
+ const set=(el,key,value)=>el.setAttribute(key,value);
+ const optics=$('.optics .plot');
+ function light(degrees){
+  const q=degrees*Math.PI/180;
+  const x=32*Math.sin(q),y=-32*Math.cos(q);
+  set(inRay,'transform','rotate('+-degrees+')');
+  set(outRay,'transform','rotate('+degrees+')');
+  set($('.sector.in'),'d','M0 0V-32A32 32 0 0 0 '+-x+' '+y+'Z');
+  set($('.sector.out'),'d','M0 0V-32A32 32 0 0 1 '+x+' '+y+'Z');
+  for(const [sign,label] of [[-1,$('.alpha')],[1,$('.beta')]]){
+   set(label,'x',sign*61*Math.sin(q/2));set(label,'y',5-61*Math.cos(q/2))
+  }
+  $('.degrees').textContent=degrees+'°';
+  angle.value=degrees;
+  set(angle,'aria-valuetext',degrees+'°. Угол отражения тоже '+degrees+'°')
+ }
+ const arm=$('.arm'),lever=$('.lever'),load=$('.left-load'),mass=$('.right-load');
+ let tilt=0,position=3;
+ function rocking(x,t){
+  tilt=t;position=x;
+  set(lever,'transform','translate(101 62) rotate('+t+')');
+  set(load,'transform','translate(-34 0) rotate('+-t+')');
+  set(mass,'transform','translate('+(17*x)+' 0) rotate('+-t+')')
+ }
+ function balance(n,immediate=false){
+  const init=tilt,x=position,final=12*Math.tanh((n-4)*.85);
+  arm.value=n;$('.distance').textContent=n+' м';
+  $('.moments').textContent='2 · 2 '+(n<4?'>':n>4?'<':'=')+' 1 · '+n;
+  set(arm,'aria-valuetext',n+' м');
+  beam.classList.remove('balanced');
+  const end=()=>{
+   rocking(n,final);
+   beam.classList.toggle('balanced',n===4);
+   $('.result').textContent=n===4?'Равновесие. Моменты сил равны, по 4 Н·м.':n<4?'Левая сторона перевешивает.':'Правая сторона перевешивает.'
+  };
+  stop(beam);
+  if(immediate){end();return}
+  slide(beam,830,t=>{
+   const offset=(1-t)**2*Math.cos(t*7.7);
+   rocking(mix(x,n,ease(t,0,.38)),final+(init-final)*offset)
+  },end)
+ }
+ function bindInput(input,panel,draw){
+  input.oninput=()=>{stop(panel);draw(+input.value)};
+  input.onpointerdown=()=>panel===beam?motion.get(panel)?.complete():stop(panel);
+  input.onkeydown=()=>panel===beam?motion.get(panel)?.complete():stop(panel)
+ }
+ function direct(svg,panel,draw){
+  let active;
+  function move(e){
+   if(active!==e.pointerId)return;
+   const matrix=svg.getScreenCTM();
+   if(matrix)draw(new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse()))
+  }
+  svg.onpointerdown=e=>{
+   if(!e.isPrimary||e.button!==0)return;
+   active=e.pointerId;svg.setPointerCapture(active);stop(panel);move(e)
+  };
+  svg.onpointermove=move;
+  svg.onlostpointercapture=()=>{active=null}
+ }
+ light(+angle.value);balance(+arm.value,true);rearrange(0);
+ bindInput(angle,ray,light);
+ bindInput(arm,beam,n=>balance(n));
+ direct(optics,ray,p=>light(Math.round(Math.min(70,Math.max(20,Math.atan2(Math.abs(p.x-95),Math.max(1,124-p.y))*180/Math.PI)))));
+ direct($('.balance .plot'),beam,p=>{
+  const n=Math.max(1,Math.min(5,Math.round((p.x-101)/(17*Math.cos(tilt*Math.PI/180)))));
+  if(+arm.value!==n||Math.abs(n-position)>.01)balance(n)
+ });
+ function illustrate(panel){
+  if(panel.inert||reduced.matches)return;
+  if(panel===trial)shift();
+  if(panel===ray){
+   const initial=+angle.value;
+   slide(ray,2050,t=>light(Math.round(initial+((initial>44?24:60)-initial)*Math.sin(Math.PI*t)**2)))
+  }
+  if(panel===beam){
+   const n=+arm.value;
+   if(n===4)return;
+   const strength=tilt;
+   slide(beam,1160,t=>rocking(n,strength*(1-Math.cos(t*10)*(1-t)**2)))
   }
  }
-})
-
+ const samples=[trial,ray,beam];
+ const pending=new Set([trial]);
+ if('IntersectionObserver' in window){
+  const watcher=new IntersectionObserver(entries=>{
+   for(const e of entries){
+    const panel=e.target.closest('.topic-panel');
+    if(e.intersectionRatio>=.48&&pending.delete(panel))illustrate(panel);
+    if(!e.isIntersecting)motion.get(panel)?.complete()
+   }
+  },{threshold:.48});
+  samples.forEach(panel=>watcher.observe(panel.querySelector('.experiment')))
+ }
+ for(const panel of samples)panel.addEventListener('pointerdown',()=>pending.delete(panel),{passive:true});
+ all('.topic h3 button').forEach(button=>{
+  const panel=document.getElementById(button.getAttribute('aria-controls'));
+  function toggle(open){
+   pending.delete(panel);
+   motion.get(panel)?.complete();
+   button.setAttribute('aria-expanded',String(open));
+   panel.inert=!open;
+   if(open){
+    if(!reduced.matches&&button.animate){
+     const path=button.querySelector('.pencil');
+     path?.animate([{strokeDasharray:1,strokeDashoffset:1},{strokeDasharray:1,strokeDashoffset:0}],{duration:760,easing:'ease-out'})
+    }
+    illustrate(panel)
+   }
+  }
+  button.onclick=()=>toggle(panel.inert)
+ })
+}
+setupExperiments();
 const pages=[[0,'Введение'],[867,'Теория'],[891,'Практика'],[910,'Разбор'],[920,'Памятка']];
 const sheet=n=>n<2?'assets/oge-cover.webp':'assets/p'+n+'.webp';
 const answer=$('.answer');
@@ -736,6 +930,137 @@ function preparePaper(src){
  return paperCache.get(src)
 }
 const volume=$('.volume'),binding=$('.binding');
+function installJacket(){
+ const solidBook=$('.hardback'),loop=$('.folio-mark');
+ // Ruled curves on the back recall the infinity loop on the original cover.
+ for(let n=0;n<43;n++){
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+  let d='';const v=n/42;
+  for(let i=0;i<=124;i++){
+   const t=i*Math.PI/62;
+   const x=150+(116-22*v)*Math.cos(t);
+   const y=135+(36+22*v)*Math.sin(2*t)+23*(v-.5)*Math.cos(t);
+   d+=(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)
+  }
+  path.setAttribute('d',d+'Z');path.setAttribute('stroke','#8fefc8');path.setAttribute('stroke-width','.82');
+  path.setAttribute('opacity',(.29+.49*v).toFixed(2));loop.append(path)
+ }
+ const rest=-23,mod=a=>((a+180)%360+360)%360-180;
+ let yaw=rest,pitch=7,roll=-6,active,raf,wanted=null,blockClick=false,opening=false;
+ function pose(y,p,r){
+  yaw=y;pitch=p;roll=r;
+  const cosine=Math.cos(y*Math.PI/180);
+  solidBook.style.transform='perspective(510cqw) rotateZ('+r+'deg) rotateX('+p+'deg) rotateY('+y+'deg)';
+  solidBook.style.setProperty('--glint',50-.48*mod(y)+'%');
+  volume.style.setProperty('--projection',.31+.69*Math.abs(cosine));
+  volume.style.setProperty('--shade',.6+.38*Math.abs(cosine));
+ }
+ function stop(){
+  cancelAnimationFrame(raf);raf=0;wanted=null
+ }
+ function glide(y,p,r,duration,then,linear=false){
+  stop();
+  if(reduced.matches||duration===0){pose(y,p,r);then?.();return}
+  const a=yaw,b=pitch,c=roll;wanted=y;
+  let start;
+  function tick(now){
+   if(start==null)start=now;
+   const raw=clamp((now-start)/duration);
+   const t=linear?smooth(raw):1-(1-raw)**3;
+   pose(mix(a,y,t),mix(b,p,t),mix(c,r,t));
+   if(raw>=1){stop();pose(mod(y),p,r);then?.()}
+   else raf=requestAnimationFrame(tick)
+  }
+  raf=requestAnimationFrame(tick)
+ }
+ function open(){
+  if(opening||reader.open)return;
+  opening=true;
+  const delta=mod(-yaw);
+  const duration=Math.min(720,190+3*Math.abs(delta));
+  glide(yaw+delta,0,0,duration,()=>{
+   opening=false;
+   openReader()
+  })
+ }
+ function turn(dir){
+  if(opening)return;
+  const y=wanted??yaw;
+  // Quarter turns make the spine and page block easy to inspect.
+  const next=dir>0?Math.floor((y+1)/90)*90+90:Math.ceil((y-1)/90)*90-90;
+  const target=next===0&&Math.abs(y)<45?dir*90:next;
+  glide(target,6,0,680,null,true)
+ }
+ function revolve(){
+  if(opening)return;
+  if(reduced.matches){pose(mod(yaw+180),0,0);return}
+  glide(yaw+360,7,-4,3100,null,true)
+ }
+ function endGesture(e){
+  if(!active||active.id!==e.pointerId)return;
+  const h=active;
+  active=null;
+  volume.classList.remove('turning');
+  blockClick=h.dragged||e.type==='pointercancel';
+  if(!h.dragged||e.type==='pointercancel')return;
+  const drift=performance.now()-h.last<84?Math.max(-46,Math.min(46,h.speed*76)):0;
+  glide(yaw+drift,pitch,0,340)
+ }
+ function home(){if(!opening)glide(yaw+mod(rest-yaw),7,-6,620)}
+ volume.addEventListener('pointerdown',e=>{
+  if(e.button!==0||!e.isPrimary||opening||active)return;
+  stop();blockClick=false;
+  active={id:e.pointerId,x:e.clientX,y:e.clientY,a:yaw,p:pitch,r:roll,w:volume.offsetWidth,dragged:false,last:performance.now(),speed:0};
+  volume.setPointerCapture(e.pointerId)
+ });
+ volume.addEventListener('pointermove',e=>{
+  const h=active;
+  if(!h||h.id!==e.pointerId)return;
+  const dx=e.clientX-h.x,dy=e.clientY-h.y;
+  if(!h.dragged){
+   const touch=e.pointerType==='touch';
+   if((touch&&Math.abs(dx)<Math.abs(dy))||Math.hypot(dx,dy)<(touch?8:5))return;
+   h.dragged=true;
+   volume.classList.add('turning')
+  }
+  const now=performance.now();
+  const y=h.a+dx/h.w*210;
+  h.speed=h.speed*.48+.52*(y-yaw)/Math.max(8,now-h.last);h.last=now;
+  const vertical=e.pointerType==='touch'?dy*.65:dy;
+  const p=Math.min(70,Math.max(-70,h.p-vertical*92/h.w));
+  pose(y,p,h.r*(1-clamp(Math.abs(dx)/h.w*2.7)))
+ });
+ for(const evt of ['pointerup','pointercancel','lostpointercapture'])volume.addEventListener(evt,endGesture);
+ volume.onclick=e=>{
+  if(blockClick&&e.detail){blockClick=false;return}
+  open()
+ };
+ $('.browse').onclick=open;
+ $('.turn-left').onclick=()=>turn(-1);
+ $('.turn-right').onclick=()=>turn(1);
+ $('.revolve').onclick=revolve;
+ volume.onkeydown=e=>{
+  if(opening)return;
+  switch(e.key){
+   case 'ArrowLeft':turn(-1);break;
+   case 'ArrowRight':turn(1);break;
+   case 'ArrowUp':case 'ArrowDown':
+    glide(yaw,Math.max(-75,Math.min(75,pitch+(e.key==='ArrowDown'?-25:25))),0,380);break;
+   case 'Home':home();break;
+   default:return;
+  }
+  e.preventDefault()
+ };
+ document.addEventListener('keydown',e=>{
+  if(opening&&e.key==='Escape'){opening=false;home()}
+ });
+ reader.addEventListener('close',()=>{if(!reader.open)home()});
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&opening){stop();opening=false;pose(rest,7,-6)}
+ });
+ pose(rest,7,-6)
+}
+
 let entry;
 function endEntrance(){
   entry?.cancel();entry=null;
@@ -818,7 +1143,7 @@ function display(index,open=false){
      page.style.visibility='hidden';
      foreword.hidden=false;foreword.inert=true;
      lid=document.createElement('div');lid.className='hardcover';binding.append(lid);
-     lid.appendChild(document.createElement('i'))
+     lid.appendChild(document.createElement('i'));lid.appendChild(document.createElement('span')).className='inside'
     }else{
      page.src=imageURL;page.style.visibility='';
      lid=foreword;lid.hidden=false;lid.inert=true;
@@ -827,7 +1152,7 @@ function display(index,open=false){
     binding.classList.add('unfolding');
     const opts={duration:open?2650:1460,easing:open?'cubic-bezier(.39,.03,.35,1)':'cubic-bezier(.36,.1,.24,1)',fill:'both',direction:backwards?'reverse':'normal'};
     const motion=lid.animate([{transform:'rotateY(0)'},{transform:'rotateY(-159deg)',offset:.88},{transform:'rotateY(-178deg)'}],opts);
-    const fade=lid.animate([{opacity:1,offset:.77},{opacity:0}],opts);
+    const fade=lid.lastElementChild.animate([{opacity:1,offset:.77},{opacity:0}],opts);
     const light=open?lid.firstElementChild.animate([{opacity:0},{opacity:1,offset:.28},{opacity:0,offset:.53},{opacity:0}],opts):null;
     const shadow=shade.animate([{transform:'scaleX(1)',opacity:.43},{transform:'scaleX(.68)',opacity:1,offset:.45},{transform:'scaleX(.07)',opacity:0}],opts);
     const clear=()=>{
@@ -919,11 +1244,12 @@ function settle(){
   showSheet(current);
 }
 reader.onclose=()=>{if(reader.open)return;endEntrance();settle();enlarge(false)};
-$('.volume').onclick=$('.browse').onclick=()=>{
+function openReader(){
   if(reader.open)return;
   display(0,true);
   pages.slice(1).forEach(([n])=>preparePaper(sheet(n)));
 };
+installJacket();
 all('.chapters button').forEach((el,i)=>el.onclick=()=>{if(current!==i)display(i)});
 prev.onclick=()=>display(current-1);
 next.onclick=()=>display(current+1);

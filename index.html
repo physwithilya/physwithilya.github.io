@@ -13,8 +13,8 @@
 <link rel="preload" href="assets/onest.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="assets/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/cg-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=wave29">
-<script src="site.js?v=wave29" defer></script>
+<link rel="stylesheet" href="style.css?v=orbit30">
+<script src="site.js?v=orbit30" defer></script>
 <link rel="preload" as="image" href="assets/ilya-sit.webp">
 <link rel="preload" href="assets/oge-cover.webp" as="image">
 </head>
@@ -98,7 +98,33 @@
 </div>
 </div></section>
 <section id="manual" class="manual wrap reveal"><div class="compass" aria-hidden="true"><i></i><i></i><i></i><svg viewBox="0 0 500 500"><path d="M180 110H320L110 390H390Z"/><circle cx="250" cy="203.33" r="6"/></svg></div>
-<button class="volume" aria-label="Открыть пособие «Математика для ОГЭ»"><img src="assets/oge-cover.webp" alt="Математика для ОГЭ. Задания 1–25" width="1054" height="1492"></button>
+<div class="turntable">
+ <button class="volume" type="button" aria-label="Открыть пособие «Математика для ОГЭ»" aria-haspopup="dialog" aria-controls="reader" aria-describedby="turn-help" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Home">
+  <span class="book-shadow"></span>
+  <span class="hardback" aria-hidden="true">
+   <span class="board cover-face">
+    <img src="assets/oge-cover.webp" alt="" width="1054" height="1492" draggable="false">
+   </span>
+   <span class="board rear">
+    <span class="imprint"><img src="assets/logo.svg" alt="" draggable="false"> Илья Доренский</span>
+    <svg class="folio-mark" viewBox="0 0 300 270" aria-hidden="true"></svg>
+    <span class="rear-type">Математика <em>для ОГЭ</em></span>
+    <span class="rear-base"><span>Задания 1–25</span>9 класс</span>
+   </span>
+   <span class="side cloth"><img src="assets/logo.svg" alt="" draggable="false"><span>Математика для ОГЭ</span><em>И. А. Доренский</em></span>
+   <span class="side paper-edges cuts"></span>
+   <span class="edge paper-edges cap"></span><span class="edge paper-edges tail"></span>
+  </span>
+ </button>
+ <span id="turn-help" class="sr">Потяните обложку в сторону или нажмите стрелки, чтобы осмотреть книгу. Клавиша Home вернёт обложку. Нажмите на книгу, чтобы полистать её.</span>
+ <div class="turn-actions" role="group" aria-label="Поворот пособия">
+  <button type="button" class="turn-left" aria-label="Повернуть книгу влево" title="Повернуть влево"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button type="button" class="revolve" aria-label="Повернуть книгу на 360 градусов" title="Полный оборот">
+   <svg viewBox="0 0 32 24" aria-hidden="true"><path d="M12 18C6 17.5 2 15 2 12c0-3.6 6.2-6.5 14-6.5S30 8.4 30 12c0 3-4.3 5.4-10.6 6.2M23 14l-4.2 4.2 5 3.1"/></svg>360°
+  </button>
+  <button type="button" class="turn-right" aria-label="Повернуть книгу вправо" title="Повернуть вправо"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+ </div>
+</div>
 <div class="jacket-copy">
 <h2>Математика<br><em>для ОГЭ</em></h2>
 <button class="browse"><svg aria-hidden="true"><use href="#book"/></svg>Полистать пособие</button>
@@ -113,21 +139,100 @@
      <svg class="topic-symbol" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="13"/><path d="M18 5V2m0 32v-3M5 18H2m32 0h-3"/><g class="needle"><path d="M13 24l3-8 8-4-4 8z"/><path d="M16 16l4 4"/></g></svg>
      Бесплатное пробное занятие<i></i>
     </button></h3>
-    <div class="topic-panel" id="trial"><div><p>Обсуждаем цель и решаем несколько задач. Я прошу ученика объяснить ход мысли. Так мы находим пробелы и составляем план занятий.</p></div></div>
+    <div class="topic-panel" id="trial"><div><p>Обсуждаем цель и решаем несколько задач. Я прошу ученика объяснить ход мысли. Так мы находим пробелы и составляем план занятий.</p>
+<div class="experiment rearrange" role="group" aria-labelledby="thm-name">
+  <svg class="plot" viewBox="0 0 170 150" role="img" aria-label="Четыре одинаковых прямоугольных треугольника с катетами 3 и 4. Свободная площадь равна 25.">
+    <g transform="translate(22 12)">
+     <rect class="ground" width="126" height="126"/>
+     <g class="pair">
+      <path d="M0 0H54V54H0Z" fill="#007557"/>
+      <path d="M54 54H126V126H54Z" fill="#10664f"/>
+      <text x="27" y="33">9</text><text x="90" y="96">16</text>
+     </g>
+     <g class="single" opacity="0">
+      <path d="M0 54L72 0L126 72L54 126Z" fill="#007557"/>
+      <text x="63" y="71">25</text>
+     </g>
+     <g class="pieces">
+      <path d="M54 0h72l-72 54Z"/>
+      <path d="M126 54H54l72-54Z"/>
+      <path d="M54 54v72L0 54Z"/>
+      <path d="M0 126V54l54 72Z"/>
+     </g>
+     <rect x="0" y="0" width="126" height="126" fill="none" stroke="#1b6654" stroke-width="1.25"/>
+    </g>
+  </svg>
+  <div class="instrument">
+    <h4 id="thm-name">Теорема Пифагора</h4>
+    <div class="equation">3² + 4² = 5²</div>
+    <button class="rebuild" type="button" aria-label="Переставить четыре треугольника"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 0 1 14.4-3L21 10m0-5v5h-5M20 14a8.3 8.3 0 0 1-14.4 3L3 14m0 5v-5h5"/></svg>Переставить</button>
+    <span class="sr rearranged" aria-live="polite"></span>
+  </div>
+</div>
+</div></div>
    </div>
    <div class="topic">
     <h3><button type="button" aria-controls="classroom" aria-expanded="false">
      <svg class="topic-symbol" viewBox="0 0 36 36" aria-hidden="true"><rect x="3" y="5" width="30" height="22" rx="3"/><path d="M18 27v4m-6 0h12"/><path class="pencil" d="M7.5 18c6 0 5-7 10-7s3 11 11 11" pathLength="1"/></svg>
      Видеосвязь и общая доска<i></i>
     </button></h3>
-    <div class="topic-panel" id="classroom" inert><div><p>Занимаемся один на один в «Yutu Класс». На общей доске строим графики, рисуем схемы и записываем решение. Там же открываем мои авторские пособия.</p></div></div>
+    <div class="topic-panel" id="classroom" inert><div><p>Занимаемся один на один в «Yutu Класс». На общей доске строим графики, рисуем схемы и записываем решение. Там же открываем мои авторские пособия.</p>
+<div class="experiment optics" role="group" aria-labelledby="light-name">
+  <svg class="plot" viewBox="0 0 190 150" role="img" aria-label="Углы падения и отражения отсчитывают от перпендикуляра к зеркалу">
+   <path d="M95 7V124" stroke-dasharray="4 4" class="guide"/>
+   <path class="mirror" d="M7 124H183M17 124l-7 9m25-9-7 9m25-9-7 9m25-9-7 9m25-9-7 9m25-9-7 9m25-9-7 9m25-9-7 9m25-9-7 9"/>
+   <g transform="translate(95 124)">
+    <path class="sector in"/><path class="sector out"/>
+    <g class="in-ray">
+     <path class="beam" d="M0 -88V0 M-5 -54L0 -47L5 -54"/>
+     <circle class="grip" cy="-88" r="13"/><circle class="core" cy="-88" r="6"/>
+    </g>
+    <g class="out-ray"><path class="beam" d="M0 0V-88 M-5 -46L0 -53L5 -46"/></g>
+    <text class="alpha">α</text><text class="beta">β</text>
+    <circle r="3" fill="#005a43"/>
+   </g>
+  </svg>
+  <div class="instrument">
+    <h4 id="light-name">Закон отражения</h4>
+    <div class="equation">α = β = <span class="degrees">45°</span></div>
+    <label>Угол падения<input aria-label="Угол падения" class="angle" type="range" min="20" max="70" value="45" step="1"></label>
+  </div>
+</div>
+</div></div>
    </div>
    <div class="topic">
     <h3><button type="button" aria-controls="notes" aria-expanded="false">
      <svg class="topic-symbol" viewBox="0 0 36 36" aria-hidden="true"><path d="M9 4h15l5 5v21a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM23 4v7h6"/><path d="M13 15h10m-10 5h8m-8 5h4"/><path class="pencil" d="m22 24 2 2 5-6" pathLength="1"/></svg>
      После урока<i></i>
     </button></h3>
-    <div class="topic-panel" id="notes" inert><div><p>Отправляю конспект и задания для самостоятельной работы. На следующем занятии разбираем ошибки и пробуем решить похожую задачу без подсказок.</p></div></div>
+    <div class="topic-panel" id="notes" inert><div><p>Отправляю конспект и задания для самостоятельной работы. На следующем занятии разбираем ошибки и пробуем решить похожую задачу без подсказок.</p>
+<div class="experiment balance" role="group" aria-labelledby="lever-name">
+  <svg class="plot" viewBox="0 0 202 154" role="img" aria-label="Слева сила 2 ньютона на расстоянии 2 метра от опоры. Перемещайте груз справа, чтобы уравновесить рычаг.">
+   <path class="guide" stroke-dasharray="4 4" d="M2 62H200"/>
+   <path d="M101 62L86 132H116Z" fill="#b9ddc9" stroke="#35775e" stroke-width="1.4"/>
+   <path d="M68 132H134" stroke="#30765f" stroke-linecap="round" stroke-width="2"/>
+   <g class="lever" transform="translate(101 62)">
+    <rect x="-94" y="-4" width="188" height="8" rx="3" fill="#164c40"/>
+    <path d="M-85-4v5m17-5v5m17-5v5m17-5v5m17-5v5m34-5v5m17-5v5m17-5v5m17-5v5m17-5v5" stroke="#ecf8e9" stroke-width="1.6"/>
+    <path d="M-34-12v-5H0v5" fill="none" stroke="#477f6e" stroke-width="1.3"/>
+    <text x="-17" y="-23">2 м</text>
+    <circle r="5" stroke="#f8fff8" stroke-width="1.8" fill="#135b47"/>
+    <g class="load left-load" transform="translate(-34 0)">
+     <path d="M0 1v20"/><rect x="-20" y="20" width="40" height="36" rx="6"/><text y="44">2 Н</text>
+    </g>
+    <g class="load right-load" transform="translate(51 0)">
+     <path d="M0 1v20"/><rect x="-16" y="20" width="32" height="27" rx="5"/><text y="39">1 Н</text>
+    </g>
+   </g>
+  </svg>
+  <div class="instrument">
+    <h4 id="lever-name">Уравновесьте рычаг</h4>
+    <div class="equation"><span class="moments">2 · 2 &gt; 1 · 3</span><svg class="correct" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></div>
+    <label>Плечо справа <b class="distance">3 м</b><input type="range" aria-label="Расстояние от правого груза до опоры" class="arm" min="1" max="5" step="1" value="3"></label>
+    <span class="sr result" aria-live="polite"></span>
+  </div>
+</div>
+</div></div>
    </div>
   </div>
  </div>
@@ -140,6 +245,12 @@
    <label><input type="radio" name="course" value="2100"><span>ЕГЭ по профильной математике или&nbsp;физике</span><strong>2 100 ₽</strong></label>
    <div class="cursor" aria-hidden="true"></div>
   </div>
+  <button class="five" type="button" aria-label="Выбрать 5 занятий со скидкой 7%" aria-disabled="false">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4a1 1 0 0 1 1-1h8l9 9a1.6 1.6 0 0 1 0 2.2l-6.8 6.7a1.6 1.6 0 0 1-2.2 0L3 12Z"/><circle cx="7.5" cy="7.5" r="1.45"/></svg>
+   <span class="offer-copy">5 занятий со скидкой 7%</span>
+   <svg class="select-five" aria-hidden="true"><use href="#arr"/></svg>
+   <del hidden></del>
+  </button>
   <div class="sum-line">
    <div class="qty" role="group" aria-label="Количество занятий">
     <button type="button" class="less" aria-label="На одно занятие меньше" disabled><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 10H17"/></svg></button>
